@@ -19,7 +19,7 @@
 
 ---
 
-### 🛠️
+### Skill Tech Stack
 
 **Languages**
 
