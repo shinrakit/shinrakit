@@ -1,0 +1,2235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>shinrakit — under reconstruction</title>
+<meta name="description" content="shinrakit is being rebuilt from scratch. Something interesting is on the way.">
+<meta name="theme-color" content="#05041a">
+<meta name="color-scheme" content="dark">
+<meta property="og:type" content="website">
+<meta property="og:title" content="shinrakit — under reconstruction">
+<meta property="og:description" content="System offline for upgrades. Something interesting is on the way.">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%232823ef'/%3E%3Cpath d='M14 20l12 12-12 12' fill='none' stroke='%23e6e4ff' stroke-width='6' stroke-linecap='round' stroke-linejoin='round'/%3E%3Crect x='30' y='40' width='20' height='6' rx='2' fill='%23e6e4ff'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&display=swap">
+<style>
+  html, body { margin: 0; height: 100%; background: #000; overflow: hidden; overscroll-behavior: none; }
+  body { touch-action: none; -webkit-tap-highlight-color: transparent; -webkit-user-select: none; user-select: none; }
+  #screen { position: fixed; left: 0; top: 0; display: block; transform-origin: 50% 50%; }
+  #kb { position: fixed; left: 0; bottom: 0; width: 1px; height: 1px; opacity: 0; border: 0; padding: 0; margin: 0;
+        resize: none; font-size: 16px; color: transparent; background: transparent; caret-color: transparent; pointer-events: none; }
+  .sr { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+  .fx { position: fixed; inset: 0; pointer-events: none; display: none;
+        background: repeating-linear-gradient(to bottom, transparent 0 2px, rgba(0,0,0,.28) 2px 3px),
+                    radial-gradient(ellipse at center, transparent 55%, rgba(0,0,0,.65) 100%); }
+  .nogl .fx { display: block; }
+  .ns { position: fixed; inset: 0; display: grid; place-content: center; text-align: center; padding: 24px;
+        background: #05041a; color: #8b87ff; font: 14px/1.6 "JetBrains Mono", Consolas, Menlo, monospace; }
+  .ns pre { font-size: clamp(5px, 1.35vw, 14px); line-height: 1.15; margin: 0 0 24px; color: #2823ef; text-shadow: 0 0 10px rgba(40,35,239,.9); }
+  .ns a { color: #e6e4ff; }
+</style>
+</head>
+<body>
+<h1 class="sr">shinrakit — site under reconstruction</h1>
+<p class="sr">The site is being rebuilt from scratch. This page is an interactive retro terminal that boots on its own. Sound stays off until you click, tap or press a key. Type help to see the available commands.</p>
+<canvas id="screen" aria-hidden="true"></canvas>
+<div class="fx" aria-hidden="true"></div>
+<textarea id="kb" aria-label="Terminal input. Type a command and press Enter, for example help." autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="send"></textarea>
+<div id="log" class="sr" aria-live="polite"></div>
+<noscript>
+  <div class="ns">
+<pre>███████╗██╗  ██╗██╗███╗   ██╗██████╗  █████╗ ██╗  ██╗██╗████████╗
+██╔════╝██║  ██║██║████╗  ██║██╔══██╗██╔══██╗██║ ██╔╝██║╚══██╔══╝
+███████╗███████║██║██╔██╗ ██║██████╔╝███████║█████╔╝ ██║   ██║
+╚════██║██╔══██║██║██║╚██╗██║██╔══██╗██╔══██║██╔═██╗ ██║   ██║
+███████║██║  ██║██║██║ ╚████║██║  ██║██║  ██║██║  ██╗██║   ██║
+╚══════╝╚═╝  ╚═╝╚═╝╚═╝  ╚═══╝╚═╝  ╚═╝╚═╝  ╚═╝╚═╝  ╚═╝╚═╝   ╚═╝</pre>
+    <p>SYSTEM UNDER RECONSTRUCTION</p>
+    <p>Enable JavaScript for the full experience, or visit <a href="https://github.com/shinrakit">github.com/shinrakit</a>.</p>
+  </div>
+</noscript>
+<script>
+(() => {
+'use strict';
+
+/* ================================================================
+   CONFIG
+   ================================================================ */
+const QS = new URLSearchParams(location.search);
+const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches || QS.has('calm');
+const FONT = '"JetBrains Mono","Cascadia Mono",Consolas,"DejaVu Sans Mono",Menlo,monospace';
+const store = {
+  get(k, d) { try { const v = localStorage.getItem('shinrakit.' + k); return v === null ? d : v; } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem('shinrakit.' + k, v); } catch (e) { /* private mode */ } },
+};
+
+// main: text and lines · hot: highlights · brand: logo, glow, status bar, progress fill
+// barText: text on the brand-coloured status bar
+const THEMES = {
+  indigo: { main: [139, 135, 255], hot: [230, 228, 255], warn: [255, 210, 120], bg: [5, 4, 26],
+            brand: [40, 35, 239], barText: [230, 228, 255], amb: 1.5 }, // brand = #2823EF
+  amber:  { main: [255, 176, 0],   hot: [255, 240, 204], warn: [255, 226, 120], bg: [11, 7, 2] },
+  green:  { main: [70, 255, 130],  hot: [224, 255, 234], warn: [220, 255, 120], bg: [2, 10, 5] },
+  cyan:   { main: [80, 228, 255],  hot: [228, 251, 255], warn: [255, 226, 120], bg: [2, 8, 12] },
+  violet: { main: [182, 140, 255], hot: [242, 234, 255], warn: [255, 214, 140], bg: [8, 4, 14] },
+};
+for (const t of Object.values(THEMES)) { t.brand = t.brand || t.main; t.barText = t.barText || t.bg; t.amb = t.amb || 1; }
+const THEME_NAMES = Object.keys(THEMES);
+const RED = [255, 72, 56];
+let themeName = THEMES[store.get('theme', 'indigo')] ? store.get('theme', 'indigo') : 'indigo';
+let TH = THEMES[themeName];
+
+// Same block font as the README header.
+const LOGO = [
+  '███████╗██╗  ██╗██╗███╗   ██╗██████╗  █████╗ ██╗  ██╗██╗████████╗',
+  '██╔════╝██║  ██║██║████╗  ██║██╔══██╗██╔══██╗██║ ██╔╝██║╚══██╔══╝',
+  '███████╗███████║██║██╔██╗ ██║██████╔╝███████║█████╔╝ ██║   ██║   ',
+  '╚════██║██╔══██║██║██║╚██╗██║██╔══██╗██╔══██║██╔═██╗ ██║   ██║   ',
+  '███████║██║  ██║██║██║ ╚████║██║  ██║██║  ██║██║  ██╗██║   ██║   ',
+  '╚══════╝╚═╝  ╚═╝╚═╝╚═╝  ╚═══╝╚═╝  ╚═╝╚═╝  ╚═╝╚═╝  ╚═╝╚═╝   ╚═╝   ',
+];
+const LOGO_W = 65, LOGO_H = 6; // always one line: SHINRAKIT never splits
+
+const KATA = 'ｦｧｨｩｪｫｬｭｮｯｱｲｳｴｵｶｷｸｹｺｻｼｽｾｿﾀﾁﾂﾃﾄﾅﾆﾇﾈﾉﾊﾋﾌﾍﾎﾏﾐﾑﾒﾓﾔﾕﾖﾗﾘﾙﾚﾛﾜﾝ';
+const NOISE = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789!@#$%&*+=?/\\|<>{}[]~^;:';
+const BLOCKS = '█▓▒░═║╔╗╚╝';
+const GLYPHS = [...new Set([...NOISE, ...'.,-_\'"`·♪♫', ...BLOCKS, ...KATA])];
+const GI = new Map(GLYPHS.map((c, i) => [c, i]));
+const gi = c => GI.get(c);
+const NOISE_I = [...NOISE].map(gi);
+const SCR_I = NOISE_I.concat([...BLOCKS].map(gi));
+const RAIN_I = [...KATA].map(gi).concat([...'0123456789'].map(gi));
+const RAMP_I = [...'.:-=+*#%@'].map(gi);
+const NOTE_I = [...'█▓▒░█▓♪♫'].map(gi);
+const I_PIPE = gi('|'), I_SLASH = gi('/'), I_BSLASH = gi('\\'), I_DASH = gi('-');
+
+/* ================================================================
+   UTILS
+   ================================================================ */
+const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
+const lerp = (a, b, t) => a + (b - a) * t;
+const rand = (a, b) => (b === undefined ? Math.random() * a : a + Math.random() * (b - a));
+const pick = a => a[(Math.random() * a.length) | 0];
+const easeOut = t => 1 - Math.pow(1 - t, 3);
+const easeIn = t => t * t * t;
+const easeInOut = t => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(2 - 2 * t, 3) / 2);
+const span = (t, a, b) => clamp((t - a) / (b - a), 0, 1);
+const rgba = (c, a = 1) => `rgba(${c[0]},${c[1]},${c[2]},${a})`;
+const C = (t, c = 'main') => ({ t, c });
+const hit = (r, p) => r && p.x >= r[0] && p.x <= r[0] + r[2] && p.y >= r[1] && p.y <= r[1] + r[3];
+function scr(str, p, tail = 6) {
+  const n = str.length, k = Math.floor(p * n);
+  let s = str.slice(0, k);
+  for (let i = k; i < Math.min(n, k + tail); i++) s += str[i] === ' ' ? ' ' : NOISE[(Math.random() * NOISE.length) | 0];
+  return s;
+}
+
+/* ================================================================
+   RENDER TARGETS: 2D scene -> WebGL2 CRT pass (or plain 2D fallback)
+   ================================================================ */
+let cv = document.getElementById('screen');
+const kb = document.getElementById('kb');
+const logEl = document.getElementById('log');
+let scene, ctx, GL = null, scale = 1, qMul = 1;
+
+const VS = `#version 300 es
+in vec2 p;
+out vec2 v;
+void main() { v = p * 0.5 + 0.5; gl_Position = vec4(p, 0.0, 1.0); }`;
+
+const FS = `#version 300 es
+precision highp float;
+in vec2 v;
+out vec4 o;
+uniform sampler2D T;
+uniform vec2 R;
+uniform float tm, ab, gk, cv, fl, sc, mo;
+uniform vec3 sq;
+float h(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+vec2 bend(vec2 uv) {
+  vec2 c = uv * 2.0 - 1.0;
+  vec2 k = abs(c.yx) * cv;
+  c += c * k * k;
+  return c * 0.5 + 0.5;
+}
+void main() {
+  vec2 uv = (v - 0.5) / sq.xy + 0.5;
+  vec2 q = bend(uv);
+  vec2 e = min(q, 1.0 - q);
+  float edge = smoothstep(0.0, 0.0035, min(e.x, e.y));
+  if (edge <= 0.0) { o = vec4(0.0, 0.0, 0.0, 1.0); return; }
+  float t = floor(tm * 18.0);
+  float band = floor(q.y * 40.0);
+  q.x += step(1.0 - gk * 0.6, h(vec2(band, t))) * (h(vec2(t, band + 7.0)) - 0.5) * 0.1 * gk;
+  vec2 d = q - 0.5;
+  vec2 off = d * (ab / R.x) * 2.0 + vec2((ab * 0.4 + gk * 10.0) / R.x, 0.0);
+  vec3 col = vec3(texture(T, q + off).r, texture(T, q).g, texture(T, q - off).b);
+  vec2 px = 1.0 / R;
+  vec3 g1 = textureLod(T, q, 2.5).rgb;
+  vec3 g2 = textureLod(T, q + px * vec2(9.0, 6.0), 4.5).rgb + textureLod(T, q + px * vec2(-9.0, 6.0), 4.5).rgb
+          + textureLod(T, q + px * vec2(9.0, -6.0), 4.5).rgb + textureLod(T, q + px * vec2(-9.0, -6.0), 4.5).rgb;
+  col += max(g1 - 0.06, 0.0) * 0.5 + max(g2 - 0.2, 0.0) * 0.17;
+  float s = sin(q.y * R.y * 3.14159265 / sc);
+  col *= 0.74 + 0.26 * s * s;
+  float m = mod(gl_FragCoord.x, 3.0);
+  col *= m < 1.0 ? vec3(1.06, 0.97, 0.97) : (m < 2.0 ? vec3(0.97, 1.06, 0.97) : vec3(0.97, 0.97, 1.06));
+  float vg = 16.0 * q.x * q.y * (1.0 - q.x) * (1.0 - q.y);
+  col *= pow(clamp(vg, 0.0, 1.0), 0.25);
+  float rb = 1.0 - fract(tm * 0.055);
+  col += vec3(0.028) * smoothstep(0.1, 0.0, abs(q.y - rb)) * mo;
+  col *= 1.0 - 0.02 * mo * (0.5 + 0.5 * sin(tm * 113.0));
+  col += (h(gl_FragCoord.xy + fract(tm * 7.13 * mo) * 91.7) - 0.5) * (0.035 * mo + 0.012 + gk * 0.16);
+  col += vec3(0.02) * smoothstep(0.5, 0.0, length((q - vec2(0.27, 0.8)) * vec2(1.0, 1.5)));
+  col += fl;
+  float w = 1.0 - smoothstep(0.0, 0.2, min(sq.x, sq.y));
+  col = mix(col, vec3(1.0, 0.97, 0.92) * 1.3, w);
+  o = vec4(col * 1.12 * sq.z * edge, 1.0);
+}`;
+
+function initGL() {
+  if (QS.has('nogl')) return false;
+  let gl = null;
+  try {
+    gl = cv.getContext('webgl2', { alpha: false, antialias: false, depth: false, stencil: false,
+      premultipliedAlpha: false, preserveDrawingBuffer: false, powerPreference: 'high-performance' });
+  } catch (e) { gl = null; }
+  if (!gl) return false;
+  const sh = (type, src) => {
+    const s = gl.createShader(type);
+    gl.shaderSource(s, src); gl.compileShader(s);
+    if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) { console.warn(gl.getShaderInfoLog(s)); return null; }
+    return s;
+  };
+  const vs = sh(gl.VERTEX_SHADER, VS), fs = sh(gl.FRAGMENT_SHADER, FS);
+  if (!vs || !fs) return false;
+  const pr = gl.createProgram();
+  gl.attachShader(pr, vs); gl.attachShader(pr, fs);
+  gl.bindAttribLocation(pr, 0, 'p');
+  gl.linkProgram(pr);
+  if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) { console.warn(gl.getProgramInfoLog(pr)); return false; }
+  gl.useProgram(pr);
+  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+  gl.enableVertexAttribArray(0);
+  gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+  const tex = gl.createTexture();
+  gl.bindTexture(gl.TEXTURE_2D, tex);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+  gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
+  const u = {};
+  ['T', 'R', 'tm', 'ab', 'gk', 'cv', 'fl', 'sc', 'mo', 'sq'].forEach(n => { u[n] = gl.getUniformLocation(pr, n); });
+  gl.uniform1i(u.T, 0);
+  GL = { gl, u, tex };
+  return true;
+}
+
+function useFallback() {
+  GL = null;
+  const fresh = cv.cloneNode(false);
+  cv.replaceWith(fresh);
+  cv = fresh;
+  scene = cv;
+  ctx = scene.getContext('2d', { alpha: false });
+  document.documentElement.classList.add('nogl');
+}
+
+function setupRender() {
+  if (initGL()) {
+    scene = document.createElement('canvas');
+    ctx = scene.getContext('2d', { alpha: false });
+    cv.addEventListener('webglcontextlost', e => { e.preventDefault(); useFallback(); resize(); });
+  } else {
+    useFallback();
+  }
+}
+
+const curve = () => (L.mobile ? 0.16 : 0.22);
+
+// Map a screen point to scene coordinates through the same barrel bend as the shader.
+function toScene(x, y) {
+  if (!GL) return { x, y };
+  const u = x / L.W, v = 1 - y / L.H;
+  const cx = u * 2 - 1, cy = v * 2 - 1, k = curve();
+  const kx = Math.abs(cy) * k, ky = Math.abs(cx) * k;
+  const bx = cx + cx * kx * kx, by = cy + cy * ky * ky;
+  return { x: (bx * 0.5 + 0.5) * L.W, y: (1 - (by * 0.5 + 0.5)) * L.H };
+}
+
+/* ================================================================
+   STATE
+   ================================================================ */
+const S = {
+  t: 0, st: 0, state: 'init', revealT: 0,
+  ab: 0, gk: 0, glitchT: 0, glitchAmt: 0, nextGlitch: 9, flash: 0, shake: 0, scroll: 0,
+  alarmT: 0, pw: { mode: null, t0: 0 }, nextSweep: 3, sweepT0: -99, born: Date.now(),
+};
+let PW = [1, 1, 1];
+const M = { x: -1e4, y: -1e4, active: false };
+let timers = [];
+const after = (sec, fn) => { timers.push({ at: S.t + sec, fn }); };
+let waves = [];
+
+/* ================================================================
+   AUDIO (synthesised live with Web Audio, no files)
+   ================================================================ */
+const Snd = {
+  c: null, out: null, nb: null, humG: null,
+  on: store.get('sound', 'on') !== 'off', lastTick: 0, lastKey: 0,
+  supported: !!(window.AudioContext || window.webkitAudioContext),
+  unlocked: false, // true once the browser has let audio run (stays true if a hidden tab suspends it)
+  init() {
+    if (this.c) { if (this.c.state !== 'running') this.c.resume().catch(() => {}); return; }
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) { this.supported = false; return; }
+    try {
+      const c = this.c = new AC();
+      const comp = c.createDynamicsCompressor();
+      comp.threshold.value = -16; comp.knee.value = 12; comp.ratio.value = 5;
+      comp.connect(c.destination);
+      this.out = c.createGain();
+      this.out.gain.value = this.on ? 0.8 : 0;
+      this.out.connect(comp);
+      const n = c.sampleRate * 2, b = c.createBuffer(1, n, c.sampleRate), d = b.getChannelData(0);
+      for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1;
+      this.nb = b;
+      // monitor hum: mains drone + faint high-frequency hiss
+      this.humG = c.createGain(); this.humG.gain.value = 0; this.humG.connect(this.out);
+      const o1 = c.createOscillator(), g1 = c.createGain();
+      o1.frequency.value = 50; g1.gain.value = 0.045; o1.connect(g1); g1.connect(this.humG); o1.start();
+      const o2 = c.createOscillator(), g2 = c.createGain();
+      o2.type = 'triangle'; o2.frequency.value = 100.4; g2.gain.value = 0.012; o2.connect(g2); g2.connect(this.humG); o2.start();
+      const ns = c.createBufferSource(), nf = c.createBiquadFilter(), ng = c.createGain();
+      ns.buffer = b; ns.loop = true; nf.type = 'bandpass'; nf.frequency.value = 7800; nf.Q.value = 3; ng.gain.value = 0.006;
+      ns.connect(nf); nf.connect(ng); ng.connect(this.humG); ns.start();
+      if (S.state !== 'off' && S.state !== 'powering-off') this.hum(true);
+    } catch (e) { this.c = null; this.supported = false; }
+  },
+  ready() { return !!(this.c && this.c.state === 'running'); },
+  ok() { return this.on && this.ready(); },
+  set(v) {
+    this.on = v;
+    store.set('sound', v ? 'on' : 'off');
+    if (this.c) {
+      if (v) this.init();
+      this.out.gain.setTargetAtTime(v ? 0.8 : 0, this.c.currentTime, 0.04);
+    }
+  },
+  tone(type, f0, f1, dur, vol, when = 0) {
+    if (!this.ok()) return;
+    const c = this.c, t = c.currentTime + when, o = c.createOscillator(), g = c.createGain();
+    o.type = type;
+    o.frequency.setValueAtTime(f0, t);
+    if (f1 && f1 !== f0) o.frequency.exponentialRampToValueAtTime(f1, t + dur);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(vol, t + Math.min(0.01, dur * 0.2));
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g); g.connect(this.out);
+    o.start(t); o.stop(t + dur + 0.03);
+  },
+  hiss(dur, vol, type, f0, f1, q = 1, when = 0) {
+    if (!this.ok()) return;
+    const c = this.c, t = c.currentTime + when;
+    const s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain();
+    s.buffer = this.nb; s.loop = true;
+    f.type = type; f.Q.value = q;
+    f.frequency.setValueAtTime(f0, t);
+    if (f1 && f1 !== f0) f.frequency.exponentialRampToValueAtTime(f1, t + dur);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(vol, t + Math.min(0.015, dur * 0.25));
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    s.connect(f); f.connect(g); g.connect(this.out);
+    s.start(t, Math.random() * 1.5); s.stop(t + dur + 0.03);
+  },
+  tick() {
+    const n = performance.now();
+    if (n - this.lastTick < 24) return;
+    this.lastTick = n;
+    this.hiss(0.03, 0.12, 'bandpass', rand(1800, 4200), 0, 1.4);
+  },
+  key() {
+    const n = performance.now();
+    if (n - this.lastKey < 18) return;
+    this.lastKey = n;
+    this.hiss(0.045, 0.3, 'bandpass', rand(2200, 4800), 0, 1.8);
+    this.tone('triangle', rand(180, 260), 90, 0.035, 0.06);
+  },
+  beep(f = 980, d = 0.13, v = 0.07, w = 0) { this.tone('square', f, f, d, v, w); },
+  thump() {
+    this.tone('sine', 110, 30, 0.7, 0.8);
+    this.hiss(0.4, 0.3, 'lowpass', 1600, 150);
+    this.hiss(0.9, 0.06, 'highpass', 7000, 2500, 0.7, 0.05);
+  },
+  whoosh(d = 1.2) {
+    if (!this.ok()) return;
+    const c = this.c, t = c.currentTime;
+    const s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain();
+    s.buffer = this.nb; s.loop = true;
+    f.type = 'bandpass'; f.Q.value = 0.9;
+    f.frequency.setValueAtTime(260, t);
+    f.frequency.exponentialRampToValueAtTime(3400, t + d * 0.6);
+    f.frequency.exponentialRampToValueAtTime(500, t + d);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(0.4, t + d * 0.55);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + d);
+    s.connect(f); f.connect(g); g.connect(this.out);
+    s.start(t); s.stop(t + d + 0.05);
+  },
+  boom() {
+    this.tone('sine', 130, 32, 1.5, 0.95);
+    this.tone('triangle', 65, 30, 1.1, 0.45);
+    this.hiss(0.9, 0.55, 'lowpass', 2600, 70);
+    this.hiss(0.14, 0.35, 'highpass', 3200, 0, 0.8);
+  },
+  glitch(a = 0.5) {
+    const n = 3 + Math.round(a * 8);
+    for (let i = 0; i < n; i++) this.tone('square', rand(120, 2600), rand(80, 3000), rand(0.015, 0.045), 0.02 + a * 0.035, i * 0.022);
+    this.hiss(0.06 + a * 0.2, 0.05 + a * 0.12, 'highpass', 1800, 0, 0.7);
+  },
+  error() {
+    this.tone('sawtooth', 150, 140, 0.24, 0.07);
+    this.tone('sawtooth', 157, 146, 0.24, 0.07);
+  },
+  siren(d = 2) {
+    if (!this.ok()) return;
+    const c = this.c, t = c.currentTime;
+    const o = c.createOscillator(), g = c.createGain(), f = c.createBiquadFilter();
+    o.type = 'square'; f.type = 'lowpass'; f.frequency.value = 2200;
+    for (let i = 0; i * 0.25 < d; i++) o.frequency.setValueAtTime(i % 2 ? 640 : 880, t + i * 0.25);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(0.06, t + 0.03);
+    g.gain.setValueAtTime(0.06, t + d - 0.1);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + d);
+    o.connect(f); f.connect(g); g.connect(this.out);
+    o.start(t); o.stop(t + d + 0.05);
+  },
+  down() { this.tone('sine', 600, 40, 0.55, 0.3); this.hiss(0.3, 0.25, 'lowpass', 4000, 200); },
+  pulse() { this.tone('sine', 170, 42, 0.4, 0.4); this.hiss(0.25, 0.12, 'bandpass', 500, 2600, 1); },
+  chime() { this.tone('triangle', 660, 660, 0.18, 0.08); this.tone('triangle', 990, 990, 0.3, 0.07, 0.09); },
+  crash() {
+    this.boom();
+    this.hiss(1.4, 0.35, 'bandpass', 900, 120, 0.8);
+    for (let i = 0; i < 6; i++) this.tone('square', rand(80, 400), 40, 0.08, 0.05, 0.1 + i * 0.07);
+  },
+  hum(v) { if (this.humG) this.humG.gain.setTargetAtTime(v ? 1 : 0, this.c.currentTime, v ? 0.4 : 0.08); },
+  // power-up jingle for the moment the visitor unmutes
+  unmute() {
+    this.tone('sine', 95, 36, 0.7, 0.75);
+    this.hiss(0.55, 0.2, 'bandpass', 380, 7000, 0.8);
+    [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
+      this.tone('square', f, f, 0.13, 0.045, 0.05 + i * 0.075);
+      this.tone('triangle', f * 2, f * 2, 0.2, 0.035, 0.05 + i * 0.075);
+    });
+    this.tone('triangle', 1046.5, 1046.5, 0.9, 0.06, 0.35);
+    this.tone('sine', 2093, 2093, 0.7, 0.025, 0.38);
+  },
+};
+// Browsers only allow audio after the visitor clicks, taps or presses a key.
+const sndLocked = () => Snd.supported && Snd.on && !Snd.unlocked;
+const sndLabel = () => (!Snd.supported ? 'n/a' : !Snd.on ? 'off' : sndLocked() ? (L.touch ? 'tap' : 'click') : 'on');
+
+/* ================================================================
+   LAYOUT
+   ================================================================ */
+const L = { W: 1, H: 1 };
+
+function layout(W, H) {
+  L.W = W; L.H = H;
+  L.touch = matchMedia('(pointer: coarse)').matches;
+  L.mobile = W < 640;
+  L.fs = W < 380 ? 11 : W < 640 ? 12 : W < 1100 ? 13 : 14;
+  ctx.font = `${L.fs}px ${FONT}`;
+  L.cw = ctx.measureText('M').width;
+  L.lh = Math.round(L.fs * 1.6);
+  L.statusH = Math.round(L.lh * 1.15);
+  L.margin = L.mobile ? 12 : Math.max(24, W * 0.035);
+
+  const cols = LOGO_W, rows = LOGO_H;
+  const gapTop = Math.max(14, H * 0.06);
+  const fixed = L.statusH + gapTop + L.lh * 1.3 + L.lh + L.lh * 1.2 + L.lh * 2.2 + L.lh * 0.6 + Math.max(12, H * 0.025);
+  const termMin = Math.min(L.lh * (L.mobile ? 9 : 11), H * 0.38);
+  let lw = Math.min((W - L.margin * 2) * (L.mobile ? 0.98 : 0.86) / cols, 19);
+  lw = Math.min(lw, (H - fixed - termMin) / (rows * 2), H * 0.3 / (rows * 2));
+  lw = Math.max(3, lw);
+  L.lw = lw; L.lch = lw * 2;
+  L.logoH = rows * L.lch;
+
+  let y = L.statusH + gapTop;
+  L.logoY = y; y += L.logoH;
+  y += L.lh * 1.3; L.subY = y;
+  y += L.lh; L.tagY = y;
+  y += L.lh * 1.2; L.progY = y;
+  y += L.lh * 2.2; L.horizonY = y - L.lh * 0.5;
+  y += L.lh * 0.6; L.termY = y;
+  L.termH = Math.max(L.lh * 4, H - y - Math.max(12, H * 0.025));
+  L.termW = Math.min(W - L.margin * 2, L.cw * 100 + 40);
+  L.termX = (W - L.termW) / 2;
+
+  // Unmute invitation: a big panel in the free space under the boot log,
+  // and the small button it shrinks into, between the status bar and the logo.
+  const um = L.um = {};
+  um.pad = L.mobile ? 14 : 22;
+  um.mainFs = L.fs + (L.mobile ? 2 : 4);
+  um.eqH = Math.round(L.lh * (L.mobile ? 2 : 2.6));
+  um.n = L.mobile ? 14 : 24;
+  const bw = Math.round(Math.min(W - L.margin * 2, L.mobile ? 420 : 560));
+  const bh = Math.round(um.pad * 2 + um.eqH + L.lh * 0.9 + um.mainFs + L.lh * 0.55 + L.fs);
+  const bootBottom = Math.max(16, L.margin * 0.7) + (BOOT.length + 0.5) * L.lh;
+  const hintY = H - L.margin - L.fs;
+  const cy = clamp((bootBottom + hintY) / 2, bh / 2 + 8, Math.max(bh / 2 + 8, hintY - L.lh * 0.6 - bh / 2));
+  um.big = [Math.round(W / 2 - bw / 2), Math.round(cy - bh / 2), bw, bh];
+  um.label = L.touch ? 'TAP TO UNMUTE' : 'CLICK TO UNMUTE';
+  ctx.font = `700 ${L.fs}px ${FONT}`;
+  const gap = L.logoY - L.statusH;
+  const ph = Math.round(Math.max(L.fs + 8, Math.min(L.lh * 1.35, gap - 8)));
+  const pw = Math.round(L.cw * 1.1 + 5 * 5 + L.cw * 0.9 + ctx.measureText(um.label).width + L.cw * 1.1);
+  um.pill = [Math.round(W - L.margin - pw), Math.round(L.statusH + Math.max(3, (gap - ph) / 2)), pw, ph];
+  ctx.font = `${L.fs}px ${FONT}`;
+
+  for (const p of logoP) {
+    const t = logoPos(p.col, p.row);
+    p.tx = t[0]; p.ty = t[1];
+  }
+}
+
+function logoPos(col, row) {
+  const cx = L.W / 2, lw = L.lw;
+  return [cx - LOGO_W * lw / 2 + col * lw, L.logoY + row * L.lch];
+}
+
+function resize() {
+  const vv = window.visualViewport;
+  const W = Math.max(1, Math.round(vv ? vv.width : innerWidth));
+  const H = Math.max(1, Math.round(vv ? vv.height : innerHeight));
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  let s = dpr * qMul;
+  if (W * H * s * s > 3.2e6) s = Math.sqrt(3.2e6 / (W * H));
+  scale = s;
+  scene.width = Math.max(1, Math.round(W * s));
+  scene.height = Math.max(1, Math.round(H * s));
+  if (GL) {
+    cv.width = scene.width; cv.height = scene.height;
+    GL.gl.viewport(0, 0, cv.width, cv.height);
+  }
+  cv.style.width = W + 'px';
+  cv.style.height = H + 'px';
+  layout(W, H);
+  buildAtlas();
+  bgGrad = null;
+}
+
+/* ================================================================
+   GLYPH ATLAS (pre-rendered, glow baked in; block glyphs drawn as geometry
+   so the logo joins seamlessly whatever font loads)
+   ================================================================ */
+const ATL = {};
+
+function drawBlock(g, c, x, y, w, h) {
+  if (c === '█') { g.fillRect(x, y, w, h); return true; }
+  if (c === '▓' || c === '▒' || c === '░') {
+    const a = g.globalAlpha;
+    g.globalAlpha = c === '▓' ? 0.75 : c === '▒' ? 0.5 : 0.25;
+    g.fillRect(x, y, w, h);
+    g.globalAlpha = a;
+    return true;
+  }
+  const t = Math.max(1, Math.round(w * 0.13));
+  const cx = x + w / 2, cy = y + h / 2, gap = Math.max(t, Math.round(w * 0.2));
+  const l = cx - gap, r = cx + gap, tp = cy - gap, bt = cy + gap, ht = t / 2;
+  const H = (yy, x0, x1) => g.fillRect(Math.min(x0, x1), yy - ht, Math.abs(x1 - x0), t);
+  const V = (xx, y0, y1) => g.fillRect(xx - ht, Math.min(y0, y1), t, Math.abs(y1 - y0));
+  switch (c) {
+    case '═': H(tp, x, x + w); H(bt, x, x + w); return true;
+    case '║': V(l, y, y + h); V(r, y, y + h); return true;
+    case '╔': H(tp, l - ht, x + w); V(l, tp - ht, y + h); H(bt, r - ht, x + w); V(r, bt - ht, y + h); return true;
+    case '╗': H(tp, x, r + ht); V(r, tp - ht, y + h); H(bt, x, l + ht); V(l, bt - ht, y + h); return true;
+    case '╚': V(l, y, bt + ht); H(bt, l - ht, x + w); V(r, y, tp + ht); H(tp, r - ht, x + w); return true;
+    case '╝': V(r, y, bt + ht); H(bt, x, r + ht); V(l, y, tp + ht); H(tp, x, l + ht); return true;
+  }
+  return false;
+}
+
+function buildAtlas() {
+  const cw = Math.round(clamp(Math.max(L.lw, 16) * scale, 14, 44));
+  const ch = cw * 2, pad = Math.ceil(cw * 0.45);
+  const cellW = cw + pad * 2, cellH = ch + pad * 2, cols = 16;
+  const rows = Math.ceil(GLYPHS.length / cols);
+  Object.assign(ATL, { cw, ch, pad, cellW, cellH, cols });
+  const sheets = [['main', TH.main, TH.brand], ['brand', TH.brand, TH.brand], ['hot', TH.hot, TH.brand], ['red', RED, RED]];
+  for (const [name, color, glow] of sheets) {
+    const c = ATL[name] || document.createElement('canvas');
+    c.width = cols * cellW; c.height = rows * cellH;
+    const g = c.getContext('2d');
+    g.clearRect(0, 0, c.width, c.height);
+    g.fillStyle = rgba(color);
+    g.shadowColor = rgba(glow, 0.85);
+    g.shadowBlur = cw * 0.35;
+    g.font = `${Math.round(ch * 0.62)}px ${FONT}`;
+    g.textAlign = 'center';
+    g.textBaseline = 'middle';
+    GLYPHS.forEach((chr, i) => {
+      const x = (i % cols) * cellW + pad, y = ((i / cols) | 0) * cellH + pad;
+      if (!drawBlock(g, chr, x, y, cw, ch)) g.fillText(chr, x + cw / 2, y + ch / 2);
+    });
+    ATL[name] = c;
+  }
+}
+
+// Draw one glyph cell: (x, y) top-left in CSS px, w = cell width (height is 2w).
+function glyph(sheet, idx, x, y, w, a) {
+  if (a <= 0.004 || idx === undefined) return;
+  const p = ATL.pad * w / ATL.cw;
+  ctx.globalAlpha = a > 1 ? 1 : a;
+  ctx.drawImage(ATL[sheet], (idx % ATL.cols) * ATL.cellW, ((idx / ATL.cols) | 0) * ATL.cellH, ATL.cellW, ATL.cellH,
+    x - p, y - p, w + 2 * p, 2 * w + 2 * p);
+}
+
+/* ================================================================
+   LOGO PARTICLES
+   ================================================================ */
+const logoP = [];
+LOGO.forEach((row, r) => [...row].forEach((ch, c) => {
+  if (ch !== ' ') logoP.push({ col: c, row: r, gi: gi(ch), cur: gi(ch), x: 0, y: 0, vx: 0, vy: 0, tx: 0, ty: 0,
+    locked: true, landed: false, flash: 0, delay: 0, scr: 0, a0: 0, w: 0, r: 0 });
+}));
+const logo = { mode: 'hidden', t: 0, swirl: true, onDone: null, buckets: null, meltDone: 0 };
+
+function logoCenter() { return [L.W / 2, L.logoY + L.logoH / 2]; }
+
+function startAssemble(onDone) {
+  S.state = 'assemble'; S.st = 0; S.revealT = 0;
+  const [cx, cy] = logoCenter();
+  for (const p of logoP) {
+    const a = rand(Math.PI * 2), sp = rand(300, 1400) * (L.mobile ? 0.6 : 1);
+    p.x = cx + rand(-20, 20); p.y = cy + rand(-10, 10);
+    p.vx = Math.cos(a) * sp; p.vy = Math.sin(a) * sp * 0.6;
+    p.locked = false; p.cur = pick(SCR_I); p.flash = 0; p.scr = 0;
+    p.delay = 0.35 + (p.col / LOGO_W) * 0.9 + rand(0.25);
+  }
+  logo.mode = 'assemble'; logo.t = 0; logo.swirl = true;
+  logo.onDone = onDone || startReveal;
+  spawnDebris(cx, cy, L.mobile ? 420 : 1100);
+  S.glitchT = 0.3; S.glitchAmt = 0.9; S.ab = 0.8;
+  Snd.whoosh(1.7); Snd.glitch(0.8);
+}
+
+function reassemble(onDone) {
+  for (const p of logoP) { p.locked = false; p.landed = false; p.delay = rand(0.05, 0.7); }
+  logo.mode = 'assemble'; logo.t = 0; logo.swirl = false; logo.onDone = onDone || null;
+  Snd.whoosh(1.1);
+}
+
+function lockP(p) {
+  p.locked = true; p.x = p.tx; p.y = p.ty; p.vx = p.vy = 0; p.cur = p.gi; p.flash = 1;
+  Snd.tick();
+}
+
+function impact() {
+  const [cx, cy] = logoCenter();
+  if (!REDUCED) { S.shake = 1; S.ab = 1; }
+  S.flash = 0.3;
+  waves.push({ x: cx, y: cy, t0: S.t, s: 0.35 });
+  spawnDebris(cx, cy, L.mobile ? 60 : 160, 600, 1800);
+  Snd.boom();
+}
+
+function finishAssemble() {
+  logo.mode = 'live';
+  impact();
+  const cb = logo.onDone; logo.onDone = null;
+  if (cb) cb();
+}
+
+function meltdown() {
+  logo.mode = 'melt'; logo.t = 0; logo.meltDone = 0;
+  logo.buckets = new Float32Array(Math.ceil(L.W / L.lw) + 2);
+  for (const p of logoP) {
+    p.landed = false; p.locked = false;
+    p.vx = rand(-90, 90); p.vy = rand(-380, 30);
+    p.delay = (LOGO_H - p.row) * 0.05 + rand(0.5);
+  }
+  if (!REDUCED) { S.shake = 1.3; S.ab = 1.2; }
+  S.glitchT = 0.5; S.glitchAmt = 1;
+  Snd.crash();
+}
+
+function vortex() {
+  logo.mode = 'vortex'; logo.t = 0;
+  const R = Math.min(L.W, L.H) * 0.42;
+  for (const p of logoP) { p.a0 = rand(Math.PI * 2); p.w = rand(1.1, 2.6); p.r = rand(30, R); p.locked = false; }
+}
+
+function physics(h) {
+  const mode = logo.mode, t = logo.t;
+  const [cx, cy] = logoCenter();
+  if (mode === 'assemble') {
+    for (const p of logoP) {
+      if (p.locked) continue;
+      if (t < p.delay) {
+        if (logo.swirl) {
+          const dx = p.x - cx, dy = p.y - cy, d = Math.hypot(dx, dy) + 1;
+          p.vx += (-dy / d * 700 - dx * 0.6) * h;
+          p.vy += (dx / d * 700 - dy * 0.6) * h;
+          const dr = Math.exp(-1.5 * h);
+          p.vx *= dr; p.vy *= dr;
+          p.x += p.vx * h; p.y += p.vy * h;
+        }
+        continue;
+      }
+      const k = 60 + (t - p.delay) * 160, c = 2 * Math.sqrt(k) * 0.72;
+      p.vx += ((p.tx - p.x) * k - p.vx * c) * h;
+      p.vy += ((p.ty - p.y) * k - p.vy * c) * h;
+      p.x += p.vx * h; p.y += p.vy * h;
+    }
+  } else if (mode === 'live') {
+    const k = 150, c = 16, R = L.mobile ? 70 : 115, R2 = R * R, now = S.t;
+    for (const p of logoP) {
+      let ax = (p.tx - p.x) * k - p.vx * c, ay = (p.ty - p.y) * k - p.vy * c;
+      const px = p.x + L.lw / 2, py = p.y + L.lw;
+      if (M.active) {
+        const dx = px - M.x, dy = py - M.y, d2 = dx * dx + dy * dy;
+        if (d2 < R2) {
+          const d = Math.sqrt(d2) + 0.01, f = 1 - d / R, F = f * f * 16000;
+          ax += dx / d * F; ay += dy / d * F;
+        }
+      }
+      for (const w of waves) {
+        const r = (now - w.t0) * 1000, dx = px - w.x, dy = py - w.y;
+        const d = Math.hypot(dx, dy) + 0.01, dd = Math.abs(d - r);
+        if (dd < 60) { const F = (1 - dd / 60) * 30000 * w.s; ax += dx / d * F; ay += dy / d * F; }
+      }
+      p.vx += ax * h; p.vy += ay * h;
+      p.x += p.vx * h; p.y += p.vy * h;
+    }
+  } else if (mode === 'melt') {
+    const b = logo.buckets, n = b.length;
+    for (const p of logoP) {
+      if (p.landed || t < p.delay) continue;
+      p.vy += 2400 * h;
+      p.x += p.vx * h; p.y += p.vy * h;
+      if (p.x < 0) { p.x = 0; p.vx *= -0.4; }
+      if (p.x > L.W - L.lw) { p.x = L.W - L.lw; p.vx *= -0.4; }
+      const bi = clamp(((p.x + L.lw / 2) / L.lw) | 0, 0, n - 1);
+      const floor = L.H - 6 - L.lch - b[bi];
+      if (p.y >= floor) {
+        p.y = floor; p.landed = true; p.vx = p.vy = 0;
+        b[bi] += L.lch * 0.45;
+        Snd.tick();
+      }
+    }
+  } else if (mode === 'vortex') {
+    for (const p of logoP) {
+      const a = p.a0 + t * p.w;
+      const tx = cx + Math.cos(a) * p.r * 1.5 - L.lw / 2, ty = cy + Math.sin(a) * p.r * 0.6 - L.lw;
+      const k = 35, c = 7;
+      p.vx += ((tx - p.x) * k - p.vx * c) * h;
+      p.vy += ((ty - p.y) * k - p.vy * c) * h;
+      p.x += p.vx * h; p.y += p.vy * h;
+    }
+  }
+}
+
+function logoUpdate(dt) {
+  if (logo.mode === 'hidden') return;
+  logo.t += dt;
+  const steps = Math.max(1, Math.ceil(dt / (1 / 120))), h = dt / steps;
+  for (let i = 0; i < steps; i++) physics(h);
+
+  const mode = logo.mode, t = logo.t;
+  const sweep = S.t - S.sweepT0 < 2.2 ? (S.t - S.sweepT0) * 60 - 10 : null;
+  let allLocked = true;
+  for (const p of logoP) {
+    p.flash *= Math.exp(-5 * dt);
+    if (mode === 'assemble') {
+      if (p.locked) continue;
+      allLocked = false;
+      p.scr -= dt;
+      if (p.scr <= 0) { p.cur = pick(SCR_I); p.scr = 0.05; }
+      const near = Math.abs(p.tx - p.x) < 1.2 && Math.abs(p.ty - p.y) < 1.2 && Math.abs(p.vx) + Math.abs(p.vy) < 60;
+      if ((t > p.delay && near) || t > p.delay + 1.3) lockP(p);
+    } else if (mode === 'melt') {
+      if (!p.landed) {
+        allLocked = false;
+        if (t < p.delay) { p.x = p.tx + rand(-1.5, 1.5); p.cur = Math.random() < 0.05 ? pick(SCR_I) : p.gi; }
+        else if (Math.random() < 0.2) p.cur = pick(SCR_I);
+      }
+    } else {
+      const disp = Math.abs(p.x - p.tx) + Math.abs(p.y - p.ty);
+      if (disp > 5 || mode === 'vortex') {
+        p.scr -= dt;
+        if (p.scr <= 0) { p.cur = pick(SCR_I); p.scr = 0.06; }
+      } else p.cur = p.gi;
+      if (sweep !== null) {
+        const e = Math.abs(p.col + p.row * 1.6 - sweep);
+        if (e < 6) p.flash = Math.max(p.flash, (1 - e / 6) * 0.6);
+      }
+    }
+  }
+  if (mode === 'assemble' && allLocked) finishAssemble();
+  if (mode === 'melt') {
+    if ((allLocked || t > 4.5) && !logo.meltDone) logo.meltDone = S.t;
+    if (logo.meltDone && S.t - logo.meltDone > 1.1) {
+      logo.meltDone = 0;
+      out([C('just kidding. nothing was deleted.', 'hot')]);
+      out([C('restoring from backup ...', 'dim')]);
+      reassemble(() => out([C('restore complete.', 'dim')]));
+    }
+  }
+  if (mode === 'vortex' && t > 4.2) reassemble(() => out([C('reality restored.', 'dim')]));
+}
+
+function drawLogo() {
+  if (logo.mode === 'hidden') return;
+  const w = L.lw, live = logo.mode === 'live';
+  for (const p of logoP) {
+    const a = live && !REDUCED ? 0.8 + 0.2 * Math.sin(S.t * 1.7 - p.col * 0.16 + p.row * 0.4) : 0.95;
+    glyph('brand', p.cur, p.x, p.y, w, a);
+    if (p.flash > 0.02) glyph('hot', p.cur, p.x, p.y, w, p.flash);
+  }
+  ctx.globalAlpha = 1;
+}
+
+/* ================================================================
+   DEBRIS / STARS / TERRAIN / RAIN
+   ================================================================ */
+const debris = [];
+function spawnDebris(x, y, n, sp0 = 200, sp1 = 1300, set = SCR_I) {
+  for (let i = 0; i < n; i++) {
+    const a = rand(Math.PI * 2), sp = rand(sp0, sp1), life = rand(0.8, 2.4);
+    debris.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp * 0.7, g: pick(set), set, life, max: life,
+      w: Math.max(4, L.lw * rand(0.5, 1.2) * (L.mobile ? 1.4 : 1)) });
+  }
+}
+function debrisUpdate(dt) {
+  const dr = Math.exp(-1.6 * dt);
+  for (let i = debris.length - 1; i >= 0; i--) {
+    const d = debris[i];
+    d.vx *= dr; d.vy = d.vy * dr + 120 * dt;
+    d.x += d.vx * dt; d.y += d.vy * dt;
+    d.life -= dt;
+    if (Math.random() < 0.08) d.g = pick(d.set);
+    if (d.life <= 0) { debris[i] = debris[debris.length - 1]; debris.pop(); }
+  }
+}
+function drawDebris() {
+  for (const d of debris) {
+    const k = d.life / d.max;
+    glyph(k > 0.8 ? 'hot' : 'main', d.g, d.x, d.y, d.w, k * 0.85);
+  }
+  ctx.globalAlpha = 1;
+}
+
+const STARS = Array.from({ length: 110 }, () => ({
+  x: Math.random(), y: Math.random(), z: rand(0.3, 1), ph: rand(6.28), sp: rand(0.5, 2.2),
+  g: gi(pick(['.', '.', '·', '·', '+', '*'])),
+}));
+function drawStars(a) {
+  if (a <= 0) return;
+  const top = L.statusH, bot = L.horizonY;
+  const mx = M.active ? M.x - L.W / 2 : 0, my = M.active ? M.y - L.H / 2 : 0;
+  for (const s of STARS) {
+    const tw = REDUCED ? 0.6 : 0.5 + 0.5 * Math.sin(S.t * s.sp + s.ph);
+    glyph('main', s.g, s.x * L.W - mx * 0.02 * s.z, top + s.y * (bot - top) - my * 0.02 * s.z, 3 + s.z * 3,
+      (0.08 + 0.32 * tw) * s.z * a);
+  }
+  ctx.globalAlpha = 1;
+}
+
+function mountain(wx, wz) {
+  const ax = Math.abs(wx);
+  const side = clamp((ax - 5) / 5, 0, 1);
+  if (side <= 0) return 0;
+  const m = 0.5 + 0.5 * Math.sin(wx * 0.45 + Math.sin(wz * 0.27) * 2.2) * Math.cos(wz * 0.38 - wx * 0.21);
+  return side * (0.25 + 0.75 * m);
+}
+
+// Perspective field of characters: a gridded valley with ASCII mountains on both sides.
+function drawTerrain(a) {
+  if (a <= 0) return;
+  const W = L.W, H = L.H, top = L.horizonY, depth = H - top;
+  if (depth < 40) return;
+  const g = ctx.createLinearGradient(0, top - 50, 0, top + 50);
+  g.addColorStop(0, rgba(TH.brand, 0));
+  g.addColorStop(0.5, rgba(TH.brand, 0.09 * TH.amb * a));
+  g.addColorStop(1, rgba(TH.brand, 0));
+  ctx.globalAlpha = 1;
+  ctx.fillStyle = g; ctx.fillRect(0, top - 50, W, 100);
+  ctx.fillStyle = rgba(TH.main, 0.3 * a); ctx.fillRect(0, top, W, 1);
+
+  const base = L.mobile ? 26 : 34, kx = W * 0.055;
+  let yb = H;
+  for (let guard = 0; guard < 60; guard++) {
+    const zb = depth / (yb - top), hh = base / zb;
+    if (hh < 5) break;
+    const yt = yb - hh;
+    if (yt <= top + 1) break;
+    const zt = depth / (yt - top), z = (zb + zt) / 2, cw = hh / 2;
+    const fog = clamp(1.25 - z / 8, 0.1, 1) * a * 0.75;
+    const wz0 = zb + S.scroll, wz1 = zt + S.scroll;
+    const zLine = Math.floor(wz0 / 1.6) !== Math.floor(wz1 / 1.6);
+    const x0 = W / 2 - Math.ceil(W / 2 / cw) * cw;
+    const n = Math.ceil(W / cw) + 1;
+    for (let i = 0; i <= n; i++) {
+      const x = x0 + i * cw;
+      const wx = (x + cw / 2 - W / 2) * z / kx, ax = Math.abs(wx);
+      let idx = -1, al = 0;
+      if (ax < 6) {
+        const wa = (x - W / 2) * z / kx, wb = (x + cw - W / 2) * z / kx;
+        if (Math.floor(wa / 1.5) !== Math.floor(wb / 1.5)) { idx = ax < 0.75 ? I_PIPE : wx < 0 ? I_SLASH : I_BSLASH; al = 0.35; }
+        else if (zLine) { idx = I_DASH; al = 0.28; }
+      }
+      if (idx < 0) {
+        const v = mountain(wx, (wz0 + wz1) / 2);
+        if (v > 0.16) { idx = RAMP_I[Math.min(8, (v * 9) | 0)]; al = 0.12 + v * 0.5; }
+      }
+      if (idx >= 0) glyph('main', idx, x, yt, cw, al * fog);
+    }
+    yb = yt;
+  }
+  ctx.globalAlpha = 1;
+}
+
+const rain = { t: 0, dur: 0, cols: [], w: 10 };
+function startRain() {
+  rain.dur = 8; rain.t = 0;
+  rain.w = Math.max(14, L.cw * 1.9);
+  rain.cols = [];
+  const n = Math.ceil(L.W / rain.w);
+  for (let i = 0; i < n; i++) {
+    rain.cols.push({ x: i * rain.w, y: rand(-L.H, 0), sp: rand(220, 700), len: (rand(6, 26)) | 0,
+      g: Array.from({ length: 40 }, () => pick(RAIN_I)) });
+  }
+}
+function rainUpdate(dt) {
+  if (rain.t >= rain.dur) return;
+  rain.t += dt;
+  const ch = rain.w * 0.8 * 2;
+  for (const c of rain.cols) {
+    c.y += c.sp * dt;
+    if (c.y - c.len * ch > L.H) { c.y = rand(-200, 0); c.sp = rand(220, 700); }
+    if (Math.random() < 0.3) c.g[(Math.random() * 40) | 0] = pick(RAIN_I);
+  }
+}
+function drawRain() {
+  if (rain.t >= rain.dur) return;
+  const f = Math.min(1, rain.t / 0.6, (rain.dur - rain.t) / 1.2);
+  ctx.globalAlpha = 1;
+  ctx.fillStyle = rgba(TH.bg, 0.62 * f);
+  ctx.fillRect(0, 0, L.W, L.H);
+  const gw = rain.w * 0.8, ch = gw * 2;
+  for (const c of rain.cols) {
+    const head = Math.floor(c.y / ch);
+    for (let j = 0; j < c.len; j++) {
+      const yy = (head - j) * ch;
+      if (yy < -ch || yy > L.H) continue;
+      glyph(j === 0 ? 'hot' : 'main', c.g[((head - j) % 40 + 40) % 40], c.x, yy, gw, (1 - j / c.len) * f * (j === 0 ? 1 : 0.75));
+    }
+  }
+  ctx.globalAlpha = 1;
+}
+
+/* ================================================================
+   UI LAYERS
+   ================================================================ */
+let bgGrad = null;
+function drawBg(off) {
+  ctx.globalAlpha = 1;
+  ctx.fillStyle = off ? '#000' : rgba(TH.bg);
+  ctx.fillRect(0, 0, L.W, L.H);
+  if (off) return;
+  if (!bgGrad) {
+    const r = Math.max(L.W, L.H) * 0.75;
+    bgGrad = ctx.createRadialGradient(L.W / 2, L.H * 0.35, 0, L.W / 2, L.H * 0.35, r);
+    bgGrad.addColorStop(0, rgba(TH.brand, 0.045 * TH.amb));
+    bgGrad.addColorStop(1, rgba(TH.brand, 0));
+  }
+  ctx.fillStyle = bgGrad;
+  ctx.fillRect(0, 0, L.W, L.H);
+}
+
+function textC(str, y, color, font) {
+  if (font) ctx.font = font;
+  const w = ctx.measureText(str).width;
+  ctx.fillStyle = color;
+  ctx.fillText(str, L.W / 2 - w / 2, y);
+  return [L.W / 2 - w / 2, y, w];
+}
+
+function drawStatus(p) {
+  if (p <= 0) return;
+  const W = L.W, h = L.statusH, fs = L.fs, ty = Math.round((h - fs) / 2);
+  const w = W * easeOut(p);
+  ctx.globalAlpha = 1;
+  ctx.fillStyle = rgba(TH.brand, 0.92);
+  ctx.fillRect(0, 0, w, h);
+  ctx.save();
+  ctx.beginPath(); ctx.rect(0, 0, w, h); ctx.clip();
+  ctx.textBaseline = 'top';
+  ctx.font = `700 ${fs}px ${FONT}`;
+  const chip = ' SHINRAKIT ';
+  const chipW = ctx.measureText(chip).width + L.cw;
+  ctx.fillStyle = rgba(TH.bg, 0.92); ctx.fillRect(0, 0, chipW, h);
+  ctx.fillStyle = rgba(TH.main); ctx.fillText(chip, L.cw * 0.5, ty);
+  ctx.font = `${fs}px ${FONT}`;
+  ctx.fillStyle = rgba(TH.barText);
+  if (!L.mobile) ctx.fillText(' 0:boot  1:site*  2:ideas', chipW, ty);
+  const clock = new Date().toTimeString().slice(0, 8);
+  const snd = `[snd:${sndLabel()}]`;
+  const lead = L.mobile ? '' : `REBUILDING  ${clock}  `;
+  const right = L.mobile ? `${snd} ${clock} ` : `${lead}${snd} `;
+  const rx = W - ctx.measureText(right).width;
+  ctx.fillText(right, rx, ty);
+  if (!L.mobile && (S.t % 1) < 0.6) ctx.fillRect(rx - L.cw * 1.4, ty + fs * 0.22, L.cw * 0.8, fs * 0.6);
+  const sx = rx + ctx.measureText(lead).width;
+  L.sndRect = [sx - 6, 0, ctx.measureText(snd).width + 12, h + 6];
+  ctx.restore();
+}
+
+function drawSub(rp) {
+  const p = span(rp, 0.15, 1.1);
+  if (p <= 0) return;
+  const str = 'SYSTEM UNDER RECONSTRUCTION';
+  const fs = L.mobile ? L.fs + 1 : L.fs + 3;
+  ctx.textBaseline = 'top';
+  ctx.font = `700 ${fs}px ${FONT}`;
+  const cw = ctx.measureText('M').width;
+  const adv = L.mobile ? cw * 1.12 : cw * 1.75;
+  const total = adv * (str.length - 1) + cw;
+  const x0 = L.W / 2 - total / 2, y = L.subY;
+  const s = scr(str, p);
+  ctx.fillStyle = rgba(TH.hot, 0.96);
+  for (let i = 0; i < s.length; i++) ctx.fillText(s[i], x0 + i * adv, y);
+  if (!L.mobile) {
+    const len = Math.max(0, Math.min(170, x0 - L.margin - 30)) * easeOut(p), my = Math.round(y + fs * 0.5);
+    ctx.fillStyle = rgba(TH.main, 0.55);
+    ctx.fillRect(x0 - 26 - len, my, len, 1);
+    ctx.fillRect(x0 + total + 26, my, len, 1);
+    ctx.fillStyle = rgba(TH.main, 0.9);
+    ctx.fillRect(x0 - 20, my - 2, 5, 5);
+    ctx.fillRect(x0 + total + 15, my - 2, 5, 5);
+  }
+  const tp = span(rp, 0.55, 1.35);
+  if (tp > 0) {
+    ctx.font = `${L.fs}px ${FONT}`;
+    const full = 'the old site is gone. something interesting is being built.';
+    const tag = ctx.measureText(full).width < L.W - L.margin * 2 ? full : 'something interesting is being built.';
+    const tw = ctx.measureText(tag).width;
+    ctx.fillStyle = rgba(TH.main, 0.62);
+    ctx.fillText(tag.slice(0, Math.floor(tag.length * tp)) + (tp < 1 ? '_' : ''), L.W / 2 - tw / 2, L.tagY);
+  }
+}
+
+const TASKS = ['compiling ideas.ts', 'brewing coffee', 'aligning pixels', 'bribing the CSS', 'centering a div',
+  'naming variables', 'convincing bugs to leave', 'waiting for inspiration'];
+const PG = { pct: 42, ti: 0, state: 'run', timer: 0, rate: 6, target: 60, build: 1024 };
+function progUpdate(dt) {
+  if (PG.state === 'run') {
+    PG.timer -= dt;
+    if (PG.timer <= 0) { PG.rate = Math.random() < 0.2 ? 0 : rand(2, 14); PG.timer = rand(0.4, 1.6); }
+    PG.pct = Math.min(99, PG.pct + PG.rate * dt);
+    if (PG.pct >= 99) { PG.state = 'stall'; PG.timer = 2.2; }
+  } else if (PG.state === 'stall') {
+    PG.timer -= dt;
+    if (PG.timer <= 0) { PG.state = 'retry'; PG.timer = 1.4; PG.target = rand(45, 80); }
+  } else {
+    PG.pct += (PG.target - PG.pct) * Math.min(1, dt * 4);
+    PG.timer -= dt;
+    if (PG.timer <= 0) { PG.state = 'run'; PG.ti = (PG.ti + 1) % TASKS.length; PG.build++; }
+  }
+}
+function progLabel() {
+  if (PG.state === 'stall') return `${TASKS[PG.ti]} ... almost there`;
+  if (PG.state === 'retry') return 'something broke. retrying ...';
+  return `${TASKS[PG.ti]} ...`;
+}
+function drawProgress(rp) {
+  const p = span(rp, 0.4, 0.95);
+  if (p <= 0) return;
+  const n = L.mobile ? 20 : 36, segW = L.mobile ? 11 : 12, gap = 3;
+  const h = Math.round(L.lh * 0.5);
+  const pctW = L.cw * 5;
+  const barW = n * segW;
+  const total = barW + L.cw * 1.5 + pctW;
+  const x0 = Math.round(L.W / 2 - total / 2), y = Math.round(L.progY + (1 - easeOut(p)) * 10);
+  ctx.globalAlpha = p;
+  ctx.strokeStyle = rgba(TH.main, 0.35); ctx.lineWidth = 1;
+  ctx.strokeRect(x0 - 4.5, y - 3.5, barW + 6, h + 7);
+  const filled = (PG.pct / 100) * n;
+  for (let i = 0; i < n; i++) {
+    const on = i < Math.floor(filled), edge = i === Math.floor(filled);
+    let a = on ? 0.9 : edge ? (filled % 1) * (0.5 + 0.5 * Math.sin(S.t * 20)) : 0.08;
+    if (PG.state === 'retry' && on) a *= 0.5 + 0.5 * Math.random();
+    ctx.fillStyle = rgba(on ? TH.brand : edge ? TH.hot : TH.main, on ? Math.min(1, a * 1.1) : a);
+    ctx.fillRect(x0 + i * segW, y, segW - gap, h);
+  }
+  ctx.textBaseline = 'top';
+  ctx.font = `700 ${L.fs}px ${FONT}`;
+  ctx.fillStyle = rgba(PG.state === 'retry' ? RED : TH.hot);
+  ctx.fillText(`${Math.floor(PG.pct).toString().padStart(3)}%`, x0 + barW + L.cw * 1.5, y + h / 2 - L.fs / 2);
+  ctx.font = `${L.fs}px ${FONT}`;
+  const spin = '|/-\\'[((S.t * 10) | 0) % 4];
+  textC(`${spin} ${progLabel()}`, y + h + L.lh * 0.55, rgba(PG.state === 'retry' ? RED : TH.main, 0.6));
+  ctx.globalAlpha = 1;
+}
+
+function traceRect(x, y, w, h, p, color) {
+  let rem = 2 * (w + h) * p;
+  ctx.strokeStyle = color; ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.moveTo(x, y);
+  let px = x, py = y, hx = x, hy = y;
+  for (const [nx, ny] of [[x + w, y], [x + w, y + h], [x, y + h], [x, y]]) {
+    const seg = Math.abs(nx - px) + Math.abs(ny - py);
+    if (rem >= seg) { ctx.lineTo(nx, ny); rem -= seg; px = nx; py = ny; hx = nx; hy = ny; }
+    else { const f = rem / seg; hx = px + (nx - px) * f; hy = py + (ny - py) * f; ctx.lineTo(hx, hy); break; }
+  }
+  ctx.stroke();
+  return [hx, hy];
+}
+
+/* ================================================================
+   TERMINAL
+   ================================================================ */
+const PROMPT = [C('guest@shinrakit', 'hot'), C(':', 'dim'), C('~', 'main'), C('$ ', 'dim')];
+const PROMPT_LEN = 19;
+const term = { lines: [], wrapped: [], queue: [], input: '', hist: [], hi: 0, nextAt: 0, cols: 0, lastKey: -9,
+  welcomed: false, back: false };
+
+function out(x, c = 'main') {
+  term.queue.push(typeof x === 'string' ? [C(x, c)] : x);
+}
+function err(s) { out([C(s, 'red')]); }
+
+function wrapSegs(segs, cols) {
+  const chars = [];
+  for (const s of segs) for (const ch of s.t) chars.push([ch, s.c]);
+  if (chars.length <= cols) return [segs];
+  let lead = 0;
+  while (lead < chars.length && chars[lead][0] === ' ') lead++;
+  lead = Math.min(lead, Math.floor(cols / 3));
+  const res = [];
+  let i = 0, first = true;
+  while (i < chars.length) {
+    const avail = first ? cols : cols - lead;
+    let end = Math.min(chars.length, i + avail);
+    if (end < chars.length) {
+      let j = end;
+      while (j > i + avail * 0.5 && chars[j][0] !== ' ') j--;
+      if (chars[j][0] === ' ' && j > i) end = j;
+    }
+    let slice = chars.slice(i, end);
+    if (!first) slice = Array.from({ length: lead }, () => [' ', 'main']).concat(slice);
+    const segsOut = [];
+    for (const [ch, c] of slice) {
+      const last = segsOut[segsOut.length - 1];
+      if (last && last.c === c) last.t += ch; else segsOut.push(C(ch, c));
+    }
+    res.push(segsOut);
+    i = end;
+    while (i < chars.length && chars[i][0] === ' ') i++;
+    first = false;
+  }
+  return res;
+}
+function rewrap(cols) {
+  term.cols = cols;
+  term.wrapped = [];
+  for (const ln of term.lines) for (const w of wrapSegs(ln.segs, cols)) term.wrapped.push({ segs: w, born: ln.born });
+}
+function ariaPush(text) {
+  if (!text.trim()) return;
+  const d = document.createElement('div');
+  d.textContent = text;
+  logEl.appendChild(d);
+  while (logEl.childNodes.length > 30) logEl.removeChild(logEl.firstChild);
+}
+function termUpdate() {
+  let n = term.queue.length > 14 ? 3 : 1;
+  while (term.queue.length && S.t >= term.nextAt && n-- > 0) {
+    const segs = term.queue.shift();
+    const ln = { segs, born: S.t };
+    term.lines.push(ln);
+    if (term.cols) for (const w of wrapSegs(segs, term.cols)) term.wrapped.push({ segs: w, born: S.t });
+    if (term.lines.length > 220) term.lines.splice(0, term.lines.length - 200);
+    if (term.wrapped.length > 420) term.wrapped.splice(0, term.wrapped.length - 400);
+    ariaPush(segs.map(s => s.t).join(''));
+    Snd.tick();
+    if (!term.queue.length || n <= 0) term.nextAt = S.t + 0.022;
+  }
+}
+
+function segColor(c) {
+  switch (c) {
+    case 'dim': return rgba(TH.main, 0.5);
+    case 'hot': return rgba(TH.hot);
+    case 'red': return rgba(RED);
+    case 'warn': return rgba(TH.warn);
+    default: return rgba(TH.main, 0.92);
+  }
+}
+function drawSegs(line, x, y) {
+  const age = S.t - line.born, f = age < 0.18 ? age / 0.18 : 1;
+  let total = 0;
+  for (const s of line.segs) total += s.t.length;
+  const cut = Math.floor(total * f);
+  let i = 0;
+  for (const s of line.segs) {
+    let t = s.t;
+    if (f < 1) {
+      let o = '';
+      for (let j = 0; j < t.length; j++) {
+        const k = i + j;
+        o += k < cut || t[j] === ' ' ? t[j] : k < cut + 8 ? NOISE[(Math.random() * NOISE.length) | 0] : ' ';
+      }
+      t = o;
+    }
+    ctx.fillStyle = segColor(s.c);
+    ctx.fillText(t, x + i * L.cw, y);
+    i += s.t.length;
+  }
+}
+function drawInput(x, y, cols) {
+  let i = 0;
+  for (const s of PROMPT) { ctx.fillStyle = segColor(s.c); ctx.fillText(s.t, x + i * L.cw, y); i += s.t.length; }
+  let inp = term.input;
+  const room = Math.max(4, cols - PROMPT_LEN - 1);
+  if (inp.length > room) inp = inp.slice(inp.length - room);
+  ctx.fillStyle = segColor('main');
+  ctx.fillText(inp, x + i * L.cw, y);
+  i += inp.length;
+  const on = S.state === 'live' && (S.t - term.lastKey < 0.6 || (S.t % 1.06) < 0.6);
+  if (on) { ctx.fillStyle = rgba(TH.main, 0.85); ctx.fillRect(x + i * L.cw, y - 1, L.cw, L.fs + 3); }
+  if (!inp && L.touch && document.activeElement !== kb && S.state === 'live') {
+    ctx.fillStyle = rgba(TH.main, 0.35);
+    ctx.fillText('tap here to type', x + (i + 2) * L.cw, y);
+  }
+}
+function drawTerm(bp, cp) {
+  if (bp <= 0) return;
+  const x = Math.round(L.termX), y = Math.round(L.termY), w = Math.round(L.termW), h = Math.round(L.termH);
+  ctx.globalAlpha = 1;
+  ctx.fillStyle = rgba(TH.bg, 0.84 * Math.min(1, bp * 1.5));
+  ctx.fillRect(x, y, w, h);
+  const head = traceRect(x + 0.5, y + 0.5, w - 1, h - 1, bp, rgba(TH.main, 0.7));
+  traceRect(x + 4.5, y + 4.5, w - 9, h - 9, bp, rgba(TH.main, 0.2));
+  if (bp < 1) { ctx.fillStyle = rgba(TH.hot); ctx.fillRect(head[0] - 2, head[1] - 2, 4, 4); return; }
+  const b = 12;
+  ctx.fillStyle = rgba(TH.hot, 0.9);
+  for (const [cx, cy, sx, sy] of [[x, y, 1, 1], [x + w, y, -1, 1], [x, y + h, 1, -1], [x + w, y + h, -1, -1]]) {
+    ctx.fillRect(sx > 0 ? cx : cx - b, sy > 0 ? cy : cy - 2, b, 2);
+    ctx.fillRect(sx > 0 ? cx : cx - 2, sy > 0 ? cy : cy - b, 2, b);
+  }
+  if (cp <= 0) return;
+  const fs = L.fs;
+  ctx.font = `${fs}px ${FONT}`;
+  ctx.textBaseline = 'top';
+  ctx.globalAlpha = cp;
+  const pad = L.mobile ? 12 : 18;
+  const iw = w - pad * 2, ih = h - pad * 2 - 6;
+  const cols = Math.max(10, Math.floor(iw / L.cw));
+  const rows = Math.max(2, Math.floor(ih / L.lh));
+  if (cols !== term.cols) rewrap(cols);
+  const label = (str, lx, ly, color) => {
+    const tw = ctx.measureText(str).width;
+    ctx.fillStyle = rgba(TH.bg); ctx.fillRect(lx - 4, ly - 2, tw + 8, fs + 4);
+    ctx.fillStyle = color; ctx.fillText(str, lx, ly);
+    return tw;
+  };
+  const title = ' guest@shinrakit: ~ ';
+  label(title, x + w / 2 - ctx.measureText(title).width / 2, y - fs / 2, rgba(TH.hot));
+  if (!L.mobile) {
+    label(' TTY1 ', x + 22, y - fs / 2, rgba(TH.main, 0.6));
+    const sz = ` ${cols}x${rows} `;
+    label(sz, x + w - 22 - ctx.measureText(sz).width, y - fs / 2, rgba(TH.main, 0.6));
+    const hint = ' try: help  skills  neofetch ';
+    label(hint, x + w / 2 - ctx.measureText(hint).width / 2, y + h - fs / 2, rgba(TH.main, 0.5));
+  }
+  ctx.save();
+  ctx.beginPath(); ctx.rect(x + 2, y + fs, w - 4, h - fs - 4); ctx.clip();
+  const lines = term.wrapped, shown = rows - 1;
+  let yy = y + pad + 6;
+  for (let i = Math.max(0, lines.length - shown); i < lines.length; i++) { drawSegs(lines[i], x + pad, yy); yy += L.lh; }
+  drawInput(x + pad, yy, cols);
+  ctx.restore();
+  ctx.globalAlpha = 1;
+}
+
+/* ================================================================
+   COMMANDS
+   ================================================================ */
+const STACK = [
+  ['languages', 'python, javascript, dart, html, css'],
+  ['frontend & mobile', 'react, next.js, tailwind, flutter, vite'],
+  ['backend & data', 'node.js, express, prisma, postgresql, mongodb'],
+  ['ai / ml', 'mediapipe, ollama'],
+  ['tools & design', 'git, github, docker, vs code, android studio, figma'],
+  ['deployment', 'vercel, render'],
+];
+const FILES = {
+  'coffee.txt': [['caffeine level: critical.', 'main'], ['refill scheduled for: right now.', 'dim']],
+  'todo.md': [['- [x] boot the server', 'main'], ['- [ ] decide what to build', 'main'], ['- [ ] build something interesting', 'main'], ['- [ ] launch', 'main']],
+};
+const HELP = [
+  ['about', 'who runs this terminal'],
+  ['skills', 'tech stack (alias: stack)'],
+  ['status', 'current build status'],
+  ['neofetch', 'system information'],
+  ['github', 'open github.com/shinrakit'],
+  ['ls, cat', 'poke around the filesystem'],
+  ['theme <name>', THEME_NAMES.join(' | ')],
+  ['sound on|off', 'toggle audio'],
+  ['clear', 'clear the screen'],
+  ['reboot', 'replay the boot sequence'],
+  ['exit', 'power off the monitor'],
+];
+
+function uptime() {
+  const s = Math.floor((Date.now() - S.born) / 1000), m = Math.floor(s / 60);
+  return m ? `${m} min ${s % 60} s` : `${s} s`;
+}
+function dots(k, n = 16) { return '  ' + (k + ' ').padEnd(n, '.') + ' '; }
+
+function setTheme(n) {
+  themeName = n; TH = THEMES[n];
+  store.set('theme', n);
+  buildAtlas(); bgGrad = null;
+  S.flash = 0.25;
+  Snd.chime();
+}
+
+function alarm() {
+  S.alarmT = 2.4;
+  if (!REDUCED) { S.shake = 0.6; S.ab = 0.8; }
+  S.glitchT = 0.4; S.glitchAmt = 0.8;
+  Snd.siren(2.2);
+}
+
+const CMDS = {
+  help() {
+    out([C('available commands', 'hot')]);
+    for (const [a, b] of HELP) out([C('  ' + a.padEnd(14), 'hot'), C(b)]);
+    out([C('  ...and a few that are not on this list.', 'dim')]);
+  },
+  about() {
+    out([C('shinrakit', 'hot')]);
+    out('  a developer who builds for the web, mobile and AI.');
+    out('  currently: building something interesting...');
+    out([C('this page is a placeholder while the real site is being designed.', 'dim')]);
+  },
+  skills() {
+    out([C('tech stack', 'hot')]);
+    for (const [k, v] of STACK) out([C(dots(k, 20), 'dim'), C(v)]);
+  },
+  stack() { CMDS.skills(); },
+  status() {
+    out([C('build status', 'hot')]);
+    out([C(dots('build'), 'dim'), C(`r${PG.build} (in progress)`)]);
+    out([C(dots('task'), 'dim'), C(TASKS[PG.ti])]);
+    out([C(dots('progress'), 'dim'), C(`${Math.floor(PG.pct)}%`)]);
+    out([C(dots('uptime'), 'dim'), C(uptime())]);
+    out([C(dots('eta'), 'dim'), C('when it is ready')]);
+  },
+  neofetch() {
+    const art = ['  .----------.', '  | >_       |', '  |          |', "  '----------'", '   ___|__|___', ''];
+    const info = [
+      [null, 'guest@shinrakit'], [null, '---------------'],
+      ['os', 'ShinrakitOS 2.0 (maintenance)'], ['host', location.hostname || 'localhost'],
+      ['uptime', uptime()], ['shell', 'shsh 1.0'], ['display', `${L.W}x${L.H} crt`],
+      ['theme', `${themeName} phosphor`], ['status', 'under reconstruction'],
+    ];
+    for (let i = 0; i < Math.max(art.length, info.length); i++) {
+      const segs = [C((art[i] || '').padEnd(17))];
+      const it = info[i];
+      if (it) {
+        if (it[0]) segs.push(C(it[0] + ': ', 'hot'), C(it[1]));
+        else segs.push(C(it[1], i === 0 ? 'hot' : 'dim'));
+      }
+      out(segs);
+    }
+  },
+  github() {
+    out('opening github.com/shinrakit ...');
+    window.open('https://github.com/shinrakit', '_blank', 'noopener');
+    out([C('if nothing opened: https://github.com/shinrakit', 'dim')]);
+  },
+  contact() { CMDS.github(); },
+  ls(args) {
+    const long = args.some(a => a.startsWith('-'));
+    if (!long) { out([C('ideas/  projects/', 'hot'), C('  coffee.txt  todo.md  secret.txt')]); return; }
+    out([C('drwxr-xr-x  ', 'dim'), C('ideas/', 'hot')]);
+    out([C('drwxr-xr-x  ', 'dim'), C('projects/', 'hot'), C('   (empty, for now)', 'dim')]);
+    out([C('-rw-r--r--  ', 'dim'), C('coffee.txt')]);
+    out([C('-rw-r--r--  ', 'dim'), C('todo.md')]);
+    out([C('-r--------  ', 'dim'), C('secret.txt')]);
+  },
+  cat(args) {
+    const f = args[0];
+    if (!f) { out('usage: cat <file>'); return; }
+    if (FILES[f]) { for (const [t, c] of FILES[f]) out(t, c); return; }
+    if (f === 'secret.txt') { err('cat: secret.txt: permission denied'); Snd.error(); return; }
+    if (/^(ideas|projects)\/?$/.test(f)) { out(`cat: ${f}: is a directory`); return; }
+    err(`cat: ${f}: no such file`); Snd.error();
+  },
+  cd(args) {
+    if (/^projects\/?$/.test(args[0] || '')) out('projects/ is empty. come back later.');
+    else out('cd: everything is under construction. you are staying right here.');
+  },
+  pwd() { out('/home/guest'); },
+  whoami() { out('guest'); },
+  date() { out(new Date().toString().replace(/\s*\(.*\)$/, '')); },
+  echo(args) { out(args.join(' ')); },
+  history() { term.hist.forEach((h, i) => out([C(String(i + 1).padStart(4) + '  ', 'dim'), C(h)])); },
+  clear() { term.lines = []; term.wrapped = []; term.queue = []; },
+  theme(args) {
+    const n = (args[0] || '').toLowerCase();
+    if (!n) { out([C('current: ', 'dim'), C(themeName, 'hot'), C('   available: ' + THEME_NAMES.join(', '), 'dim')]); return; }
+    if (!THEMES[n]) { err(`theme: unknown phosphor '${n}'`); Snd.error(); return; }
+    setTheme(n);
+    out([C('phosphor set to ', 'dim'), C(n, 'hot')]);
+  },
+  sound(args) {
+    const a = (args[0] || '').toLowerCase();
+    Snd.set(a === 'on' ? true : a === 'off' ? false : !Snd.on);
+    out([C('sound: ', 'dim'), C(Snd.on ? 'on' : 'off', 'hot')]);
+  },
+  reboot() {
+    out([C('rebooting ...', 'warn')]);
+    after(0.6, () => {
+      S.state = 'powering-off'; S.pw = { mode: 'off', t0: S.t };
+      Snd.down(); Snd.hum(false);
+      after(0.9, startBoot);
+    });
+  },
+  exit() { out([C('powering off ...', 'warn')]); after(0.5, powerOff); },
+  logout() { CMDS.exit(); },
+  shutdown() { CMDS.exit(); },
+  matrix() {
+    out([C('entering the stream ...', 'dim')]);
+    startRain(); Snd.whoosh(1.5); Snd.glitch(0.6);
+    after(8.2, () => out([C('back to the surface.', 'dim')]));
+  },
+  glitch() {
+    out([C('destabilizing signal ...', 'warn')]);
+    S.glitchT = 2.4; S.glitchAmt = 1;
+    if (!REDUCED) { S.ab = 1.2; S.shake = 0.6; }
+    for (const p of logoP) { p.vx += rand(-500, 500); p.vy += rand(-250, 250); }
+    Snd.glitch(1); after(0.5, () => Snd.glitch(1)); after(1.1, () => Snd.glitch(0.8)); after(1.7, () => Snd.glitch(1));
+    after(2.6, () => out([C('signal restored.', 'dim')]));
+  },
+  hello() { out('hello, human.'); },
+  hi() { CMDS.hello(); },
+  ping() { out('pong. 64 bytes from shinrakit: time=0.42 ms'); },
+  coffee() { out('brewing ... done. productivity +10%.'); },
+  vim() { out('you are now trapped in vim. just kidding, there are no editors during construction.'); },
+  man() { out('no manual entries. this terminal is experimental.'); },
+  make() { out([C('the build is already running. see ', 'dim'), C('status', 'hot'), C('.', 'dim')]); },
+};
+['nano', 'vi', 'emacs'].forEach(k => { CMDS[k] = CMDS.vim; });
+['npm', 'yarn', 'pnpm', 'build', 'deploy', 'git'].forEach(k => { CMDS[k] = CMDS.make; });
+CMDS.hey = CMDS.hello;
+const NAMES = ['about', 'cat', 'clear', 'date', 'echo', 'exit', 'github', 'help', 'history', 'ls', 'neofetch',
+  'pwd', 'reboot', 'skills', 'sound', 'stack', 'status', 'theme', 'whoami'];
+
+function run(raw) {
+  const line = raw.trim();
+  out([...PROMPT, C(raw)]);
+  if (!line) return;
+  term.hist.push(line);
+  if (term.hist.length > 50) term.hist.shift();
+  term.hi = term.hist.length;
+  const [cmd, ...args] = line.split(/\s+/);
+  const name = cmd.toLowerCase();
+  if (/^rm\s+-(rf|fr|r)\s+(\/\*?|\*|~|\.)\s*$/i.test(line)) {
+    if (logo.mode !== 'live') { out('busy. try again in a moment.'); return; }
+    out([C('removing /bin /etc /home /srv/website ...', 'red')]);
+    after(0.45, meltdown);
+    return;
+  }
+  if (name === 'sudo') {
+    if (!args.length) { out('usage: sudo <command>'); return; }
+    out('[sudo] password for guest: ');
+    after(0.7, () => {
+      err('guest is not in the sudoers file.');
+      err('Nice try. This incident will be reported.');
+      alarm();
+    });
+    return;
+  }
+  const fn = Object.prototype.hasOwnProperty.call(CMDS, name) ? CMDS[name] : null;
+  if (fn) fn(args, line);
+  else { err(`command not found: ${cmd}`); out([C("type ", 'dim'), C('help', 'hot'), C(' for a list of commands.', 'dim')]); Snd.error(); }
+}
+
+function complete() {
+  const v = term.input.trimStart().toLowerCase();
+  if (!v || v.includes(' ')) return;
+  const m = NAMES.filter(n => n.startsWith(v));
+  if (m.length === 1) { term.input = m[0] + ' '; kb.value = term.input; }
+  else if (m.length > 1) { out([...PROMPT, C(term.input)]); out(m.join('  '), 'dim'); }
+}
+
+function welcome(back) {
+  out([C(back ? 'welcome back.' : 'shinrakit terminal 2.0 - maintenance build', 'hot')]);
+  out('the site is being rebuilt from scratch. feel free to look around.');
+  out([C('type ', 'dim'), C('help', 'hot'), C(' to see what you can do.', 'dim')]);
+  out('');
+}
+
+/* ================================================================
+   DIRECTOR
+   ================================================================ */
+const BOOT = [
+  [0.10, 'SHINRAKIT BIOS v2.0.26    (c) 2026 shinrakit', 'hot', 'beep'],
+  [0.30, 'CPU  : Imagination Engine @ 4.20 GHz', 'main'],
+  [0.45, '@MEM', 'main'],
+  [1.30, '', 'main'],
+  [1.35, 'Detecting devices ...', 'main'],
+  [1.60, '  /dev/ideas ............ 1 found', 'dim'],
+  [1.78, '  /dev/coffee ........... low', 'dim'],
+  [1.95, '', 'main'],
+  [2.00, '[  OK  ] Started kernel.', 'ok'],
+  [2.14, '[  OK  ] Mounted /dev/ideas.', 'ok'],
+  [2.26, '[  OK  ] Started caffeine.service.', 'ok'],
+  [2.32, '@AUDIO', 'ok'],
+  [2.38,'[  OK  ] Reached target creativity.', 'ok'],
+  [2.50, '[  OK  ] Started pixel-alignment daemon.', 'ok'],
+  [2.70, '[ WARN ] /srv/website/index.html: not found', 'warn', 'blip'],
+  [2.98, '[FAILED] Failed to start website.service.', 'fail', 'fail'],
+  [3.08, '         reason: site is under reconstruction', 'fail'],
+  [3.40, '[  OK  ] Entering maintenance mode.', 'ok'],
+  [3.70, '> exec shinrakit --spectacular', 'hot', 'key'],
+];
+const BOOT_END = 4.35;
+let bootIdx = 0, memTick = 0;
+
+function memLine() {
+  const k = Math.min(65536, Math.floor(span(S.st, 0.45, 1.2) * 1024) * 64);
+  return `Memory Test: ${k}K${k >= 65536 ? ' OK' : ''}`;
+}
+// The audio line follows the live sound state, so it flips to OK once the visitor unmutes.
+function audioLine() {
+  if (!Snd.supported) return ['[ WARN ] No audio device found.', 'warn'];
+  if (sndLocked()) return ['[ AUDIO] Speaker detected. Muted by browser.', 'mute'];
+  if (!Snd.on) return ['[  OK  ] Speaker detected. Muted by user.', 'ok'];
+  return ['[  OK  ] Started audio.service.', 'ok'];
+}
+
+function bootUpdate() {
+  while (bootIdx < BOOT.length && S.st >= BOOT[bootIdx][0]) {
+    const sfx = BOOT[bootIdx][3];
+    if (sfx === 'beep') Snd.beep(990, 0.16);
+    else if (sfx === 'fail') { Snd.beep(420, 0.12, 0.08); Snd.beep(420, 0.12, 0.08, 0.18); S.glitchT = 0.15; S.glitchAmt = 0.5; }
+    else if (sfx === 'blip') Snd.beep(1400, 0.05, 0.04);
+    else if (sfx === 'key') Snd.key();
+    else if (BOOT[bootIdx][1]) Snd.tick();
+    bootIdx++;
+  }
+  if (S.st > 0.45 && S.st < 1.2 && S.t - memTick > 0.05) { memTick = S.t; Snd.tick(); }
+  if (S.st > BOOT_END) startAssemble();
+}
+
+function drawBootLine(s, kind, x, y) {
+  if ((kind === 'ok' || kind === 'mute') && s.length > 0) {
+    ctx.fillStyle = rgba(TH.main, 0.85); ctx.fillText(s.slice(0, 1), x, y);
+    ctx.font = `700 ${L.fs}px ${FONT}`;
+    ctx.fillStyle = kind === 'mute' ? rgba(TH.warn) : rgba(TH.hot); ctx.fillText(s.slice(1, 7), x + L.cw, y);
+    ctx.font = `${L.fs}px ${FONT}`;
+    ctx.fillStyle = rgba(TH.main, 0.85); ctx.fillText(s.slice(7), x + L.cw * 7, y);
+    return;
+  }
+  ctx.fillStyle = kind === 'fail' ? rgba(RED) : kind === 'warn' ? rgba(TH.warn) : kind === 'hot' ? rgba(TH.hot)
+    : kind === 'dim' ? rgba(TH.main, 0.5) : rgba(TH.main, 0.85);
+  ctx.fillText(s, x, y);
+}
+
+function drawBoot() {
+  const x0 = L.margin, y0 = Math.max(16, L.margin * 0.7);
+  ctx.font = `${L.fs}px ${FONT}`;
+  ctx.textBaseline = 'top';
+  let y = y0, lastX = x0, lastY = y0;
+  for (let i = 0; i < BOOT.length; i++) {
+    let [t0, text, kind] = BOOT[i];
+    if (S.st < t0) break;
+    if (text === '@AUDIO') [text, kind] = audioLine();
+    const s = text === '@MEM' ? memLine() : text;
+    const n = Math.floor(span(S.st, t0, t0 + Math.min(0.18, s.length * 0.006 + 0.01)) * s.length);
+    drawBootLine(s.slice(0, n), kind, x0, y);
+    lastX = x0 + n * L.cw; lastY = y;
+    y += L.lh;
+  }
+  if ((S.t % 0.5) < 0.3) { ctx.fillStyle = rgba(TH.main, 0.85); ctx.fillRect(lastX + 2, lastY, L.cw, L.fs + 2); }
+  // BIOS-style emblem in the corner: the "S" from the logo
+  if (!L.mobile && S.st > 0.1) {
+    const ew = 7, ex = L.W - L.margin - 8 * ew, ey = y0;
+    for (const p of logoP) if (p.col < 8) glyph('brand', p.gi, ex + p.col * ew, ey + p.row * ew * 2, ew, 0.95);
+    ctx.globalAlpha = 1;
+    ctx.fillStyle = rgba(TH.main, 0.5);
+    ctx.fillText('maintenance', ex - L.cw * 1.5, ey + ew * 12 + 8);
+  }
+  drawSkipHint();
+}
+
+function drawSkipHint() {
+  ctx.font = `${L.fs}px ${FONT}`;
+  ctx.textBaseline = 'top';
+  const y = L.H - L.margin - L.fs;
+  // On touch the first tap only unlocks sound, so "skip" is offered after that.
+  const s = L.touch ? (sndLocked() ? '' : 'tap to skip') : 'press ESC to skip';
+  ctx.fillStyle = rgba(TH.main, 0.4);
+  if (s) ctx.fillText(s, L.W - L.margin - ctx.measureText(s).width, y);
+}
+
+/* ================================================================
+   UNMUTE INVITATION
+   Browsers keep audio muted until the visitor clicks, taps or types.
+   Until then a panel with a dancing equalizer asks for that click;
+   in the live page it shrinks into a button under the status bar.
+   ================================================================ */
+const UM = { vis: 0, hov: 0, k: 0, rect: null, bars: [], peaks: new Float32Array(32),
+  boom: 0, boomRect: null, boomBig: true, cursor: '' };
+
+const umTime = () => (REDUCED ? S.t * 0.25 : S.t);
+const umKick = () => Math.exp(-((umTime() * 2) % 1) * 5); // 120 BPM
+
+// A fake spectrum that reads as music: kick in the lows, snare on the
+// off-beats in the mids, hi-hats in the highs, plus some drift.
+function eqLevel(i, n, t) {
+  const f = i / Math.max(1, n - 1), beat = t * 2, ph = beat % 1;
+  const kick = Math.exp(-ph * 5);
+  const snare = Math.floor(beat) % 2 ? Math.exp(-ph * 7) : 0;
+  const hat = Math.exp(-((t * 4) % 1) * 9);
+  const v = 0.12
+    + 0.85 * kick * Math.pow(1 - f, 1.2)
+    + 0.6 * snare * Math.exp(-Math.pow((f - 0.45) / 0.25, 2))
+    + 0.4 * hat * Math.pow(f, 1.2)
+    + 0.32 * (0.5 + 0.5 * Math.sin(t * (2.3 + i * 0.83) + i * 1.7))
+    + 0.16 * (0.5 + 0.5 * Math.sin(t * (5.1 + i * 0.37) + i * i));
+  return clamp(v, 0.06, 1);
+}
+
+// 0 = big panel (boot, logo assembly), 1 = small button (live page)
+function umMorph() {
+  const st = S.state;
+  if (st === 'boot' || st === 'assemble') return 0;
+  if (st === 'reveal') return span(S.revealT, 0.05, 0.85);
+  return 1;
+}
+
+function unmuteUpdate(dt) {
+  if (!Snd.unlocked && Snd.ready()) {
+    Snd.unlocked = true;
+    // only celebrate if the visitor actually saw the invitation (not when autoplay was allowed)
+    if (Snd.on && UM.vis > 0.3) onUnmute();
+  }
+  const st = S.state, locked = sndLocked();
+  const show = locked && ((st === 'boot' && S.st > 0.55) || st === 'assemble' || st === 'reveal' || st === 'live');
+  UM.vis = show ? Math.min(1, UM.vis + dt * 2.2) : Math.max(0, UM.vis - dt * 4);
+  UM.hov += ((M.active && hit(UM.rect, M) ? 1 : 0) - UM.hov) * Math.min(1, dt * 12);
+  if (UM.boom > 0) UM.boom = Math.max(0, UM.boom - dt / 0.9);
+  if (UM.vis > 0) {
+    const t = umTime(), n = L.um.n;
+    for (let i = 0; i < n; i++) {
+      const v = eqLevel(i, n, t);
+      UM.peaks[i] = v >= UM.peaks[i] ? v : Math.max(v, UM.peaks[i] - dt * 0.6);
+    }
+  }
+  // while sound is locked a click anywhere unlocks it, so the whole screen is clickable
+  const cur = locked && st !== 'init' && st !== 'off' && st !== 'powering-off' ? 'pointer' : '';
+  if (cur !== UM.cursor) { UM.cursor = cur; document.body.style.cursor = cur; }
+}
+
+function onUnmute() {
+  const r = UM.rect;
+  UM.boom = 1; UM.boomRect = r ? r.slice() : null; UM.boomBig = UM.k < 0.5;
+  UM.vis = 0;
+  Snd.unmute();
+  S.flash = Math.max(S.flash, 0.12);
+  if (r && !REDUCED) {
+    const cx = r[0] + r[2] / 2, cy = r[1] + r[3] / 2;
+    if (UM.boomBig) for (const [bx, by] of UM.bars) spawnDebris(bx, by, L.mobile ? 2 : 3, 120, 800, NOTE_I);
+    spawnDebris(cx, cy, UM.boomBig ? (L.mobile ? 40 : 90) : 26, 320, 1100, NOTE_I);
+    waves.push({ x: cx, y: cy, t0: S.t, s: 0.5 });
+    S.ab = Math.max(S.ab, 0.9);
+    S.shake = Math.max(S.shake, UM.boomBig ? 0.45 : 0.2);
+  }
+  if (S.state === 'live' && term.welcomed) out([C('sound: ', 'dim'), C('on', 'hot'), C('. enjoy the full experience.', 'dim')]);
+}
+
+function drawUnmute() {
+  if (UM.boom > 0) drawUmBoom();
+  if (UM.vis <= 0.004) { UM.rect = null; return; }
+  const k = UM.k = umMorph(), e = easeInOut(k);
+  const B = L.um.big, P = L.um.pill, v = UM.vis;
+  // opens like a CRT window: a line widens, then the box grows vertically
+  const ow = easeOut(span(v, 0, 0.45)), oh = easeOut(span(v, 0.3, 1));
+  const w0 = lerp(B[2], P[2], e), h0 = lerp(B[3], P[3], e);
+  const cx = lerp(B[0], P[0], e) + w0 / 2, cy = lerp(B[1], P[1], e) + h0 / 2;
+  const w = Math.max(2, w0 * ow), h = Math.max(2, h0 * oh), x = cx - w / 2, y = cy - h / 2;
+  UM.rect = [x, y, w, h];
+  const kick = umKick(), hov = UM.hov;
+  ctx.globalAlpha = 1;
+  // the button sends out a ripple on every beat
+  if (e > 0.5 && !REDUCED) {
+    const ph = (umTime() * 2) % 1, r = ph * Math.min(18, h * 0.7);
+    ctx.strokeStyle = rgba(TH.hot, (1 - ph) * 0.55 * span(e, 0.5, 1));
+    ctx.strokeRect(x - r + 0.5, y - r + 0.5, w + r * 2 - 1, h + r * 2 - 1);
+  }
+  // dark panel that turns brand-coloured as it becomes a button; on short screens
+  // a margin around it hides any boot log lines it covers
+  ctx.fillStyle = rgba(TH.bg, 0.9 * (1 - e) * ow);
+  ctx.fillRect(x - 10, y - L.lh * 0.8, w + 20, h + L.lh * 0.8 + 10);
+  ctx.fillStyle = rgba(TH.bg, 0.94 * (1 - e));
+  ctx.fillRect(x, y, w, h);
+  ctx.fillStyle = rgba(TH.brand, Math.min(1, lerp(0.1 + 0.12 * kick, 0.92, e) + 0.1 * hov));
+  ctx.fillRect(x, y, w, h);
+  if (hov > 0.01) { ctx.fillStyle = rgba(TH.hot, 0.1 * hov); ctx.fillRect(x, y, w, h); }
+  ctx.strokeStyle = rgba(TH.hot, Math.min(1, 0.45 + 0.4 * kick + 0.3 * hov));
+  ctx.lineWidth = hov > 0.5 ? 2 : 1;
+  ctx.strokeRect(Math.round(x) + 0.5, Math.round(y) + 0.5, Math.round(w) - 1, Math.round(h) - 1);
+  ctx.lineWidth = 1;
+  const ca = span(v, 0.75, 1);
+  const big = (1 - span(k, 0, 0.25)) * ca, small = span(k, 0.4, 0.85) * ca;
+  if (big > 0) drawUmPanel(x, y, w, h, big, kick);
+  if (small > 0) drawUmPill(x, y, w, h, small);
+  ctx.globalAlpha = 1;
+}
+
+function drawUmPanel(x, y, w, h, a, kick) {
+  const um = L.um, pad = um.pad, eqH = um.eqH, t = umTime();
+  ctx.save();
+  ctx.beginPath(); ctx.rect(x, y, w, h); ctx.clip();
+  ctx.globalAlpha = a;
+  ctx.strokeStyle = rgba(TH.main, 0.22);
+  ctx.strokeRect(Math.round(x) + 4.5, Math.round(y) + 4.5, Math.round(w) - 9, Math.round(h) - 9);
+  // speaker, with sound waves rippling out on the beat
+  const top = y + pad, is = Math.min(eqH * 0.75, 40), sx = x + pad, sy = top + eqH / 2;
+  ctx.fillStyle = rgba(TH.hot, 0.95);
+  ctx.beginPath();
+  ctx.moveTo(sx, sy - is * 0.17); ctx.lineTo(sx + is * 0.24, sy - is * 0.17);
+  ctx.lineTo(sx + is * 0.55, sy - is * 0.46); ctx.lineTo(sx + is * 0.55, sy + is * 0.46);
+  ctx.lineTo(sx + is * 0.24, sy + is * 0.17); ctx.lineTo(sx, sy + is * 0.17);
+  ctx.closePath(); ctx.fill();
+  const ph = (t * 2) % 1, ax = sx + is * 0.6;
+  ctx.lineWidth = Math.max(1.5, is * 0.075); ctx.lineCap = 'round';
+  for (let i = 0; i < 3; i++) {
+    const p = clamp(1 - Math.abs(ph * 3.4 - i - 0.2), 0, 1);
+    ctx.strokeStyle = rgba(TH.hot, 0.18 + 0.82 * p);
+    ctx.beginPath(); ctx.arc(ax, sy, is * (0.22 + i * 0.2), -0.8, 0.8); ctx.stroke();
+  }
+  ctx.lineWidth = 1; ctx.lineCap = 'butt';
+  // equalizer: LED segments, brand at the bottom to hot at the top, with falling peak caps
+  const ex0 = ax + is * 0.62 + pad * 0.6, ex1 = x + w - pad;
+  const n = um.n, slot = (ex1 - ex0) / n, bw = Math.max(2, slot * 0.7);
+  const segH = L.mobile ? 2 : 3, sg = L.mobile ? 1 : 2, step = segH + sg;
+  const nseg = Math.max(4, Math.floor((eqH + sg) / step)), base = top + eqH;
+  UM.bars.length = 0;
+  for (let i = 0; i < n; i++) {
+    const lit = Math.max(1, Math.round(eqLevel(i, n, t) * nseg)), bx = ex0 + i * slot;
+    for (let s = 0; s < nseg; s++) {
+      const q = s / (nseg - 1);
+      ctx.fillStyle = s >= lit ? rgba(TH.main, 0.07) : q > 0.78 ? rgba(TH.hot) : q > 0.4 ? rgba(TH.main) : rgba(TH.brand);
+      ctx.fillRect(bx, base - s * step - segH, bw, segH);
+    }
+    const pk = Math.min(nseg - 1, Math.max(lit, Math.round(UM.peaks[i] * nseg)));
+    ctx.fillStyle = rgba(TH.hot, 0.9);
+    ctx.fillRect(bx, base - pk * step - segH, bw, segH);
+    UM.bars.push([bx + bw / 2, base - lit * step]);
+  }
+  // the call to action: glowing, blinking, pulsing with the beat
+  const my = base + L.lh * 0.9;
+  const str = L.touch ? 'TAP ANYWHERE TO UNMUTE' : 'CLICK ANYWHERE TO UNMUTE';
+  ctx.font = `700 ${um.mainFs}px ${FONT}`;
+  ctx.textBaseline = 'top';
+  const mw = ctx.measureText('M').width;
+  const adv = Math.max(mw, Math.min(mw * 1.3, (w - pad * 2 - mw * 5) / (str.length - 1)));
+  const tw = adv * (str.length - 1) + mw, tx = x + w / 2 - tw / 2;
+  const blink = REDUCED || (S.t % 1.4) < 1.2 ? 1 : 0.35;
+  ctx.shadowColor = rgba(TH.brand);
+  ctx.shadowBlur = 6 + 12 * kick;
+  ctx.fillStyle = rgba(TH.hot, (0.75 + 0.25 * kick) * blink);
+  for (let i = 0; i < str.length; i++) ctx.fillText(str[i], tx + i * adv, my);
+  // chevrons that snap towards the text on every beat
+  const chL = L.mobile ? '>' : '>>', chR = L.mobile ? '<' : '<<';
+  const chW = ctx.measureText(chL).width, off = mw * (0.6 + 0.9 * (1 - kick));
+  ctx.fillStyle = rgba(TH.hot, 0.5 + 0.5 * kick);
+  ctx.fillText(chL, tx - off - chW, my);
+  ctx.fillText(chR, tx + tw + off, my);
+  ctx.shadowBlur = 0;
+  ctx.font = `${L.fs}px ${FONT}`;
+  const sub = 'this boot sequence has a soundtrack', sw = ctx.measureText(sub).width;
+  ctx.fillStyle = rgba(TH.main, 0.6);
+  ctx.fillText(sub, x + w / 2 - sw / 2, my + um.mainFs + L.lh * 0.55);
+  ctx.restore();
+  // labels sitting on the frame, like the terminal window's
+  ctx.globalAlpha = a;
+  ctx.font = `${L.fs}px ${FONT}`;
+  ctx.textBaseline = 'top';
+  const label = (s, lx, color) => {
+    const lw = ctx.measureText(s).width;
+    ctx.fillStyle = rgba(TH.bg); ctx.fillRect(lx - 3, y - L.fs / 2 - 1, lw + 6, L.fs + 2);
+    ctx.fillStyle = color; ctx.fillText(s, lx, y - L.fs / 2);
+  };
+  label(' AUDIO ', x + 18, rgba(TH.main, 0.7));
+  const mute = REDUCED || (S.t % 1) < 0.6 ? ' ● MUTED ' : '   MUTED ';
+  label(mute, x + w - 18 - ctx.measureText(' ● MUTED ').width, rgba(RED, 0.9));
+}
+
+function drawUmPill(x, y, w, h, a) {
+  const t = umTime(), eh = h * 0.5, base = y + h / 2 + eh / 2, bx = x + L.cw * 1.1;
+  ctx.globalAlpha = a;
+  ctx.fillStyle = rgba(TH.barText, 0.95);
+  for (let i = 0; i < 5; i++) {
+    const bh = Math.max(2, eqLevel(i * 5 + 2, 24, t) * eh);
+    ctx.fillRect(bx + i * 5, base - bh, 3, bh);
+  }
+  ctx.font = `700 ${L.fs}px ${FONT}`;
+  ctx.textBaseline = 'middle';
+  ctx.fillStyle = rgba(TH.barText);
+  ctx.fillText(L.um.label, bx + 25 + L.cw * 0.9, y + h / 2 + 1);
+  ctx.textBaseline = 'top';
+}
+
+// after the click: the frame blows outward with a "SOUND ON" flash
+function drawUmBoom() {
+  const r = UM.boomRect;
+  if (!r) return;
+  const b = UM.boom, e = easeOut(1 - b), s = 1 + (UM.boomBig ? 0.25 : 0.6) * e;
+  const cx = r[0] + r[2] / 2, cy = r[1] + r[3] / 2, w = r[2] * s, h = r[3] * s;
+  ctx.globalAlpha = 1;
+  ctx.fillStyle = rgba(TH.hot, 0.3 * b * b * b);
+  ctx.fillRect(cx - w / 2, cy - h / 2, w, h);
+  ctx.strokeStyle = rgba(TH.hot, b);
+  ctx.lineWidth = 2;
+  ctx.strokeRect(cx - w / 2, cy - h / 2, w, h);
+  ctx.lineWidth = 1;
+  ctx.font = `700 ${UM.boomBig ? L.um.mainFs + 6 : L.fs}px ${FONT}`;
+  ctx.textBaseline = 'middle';
+  const txt = UM.boomBig ? '♪  SOUND ON  ♪' : 'SOUND ON', tw = ctx.measureText(txt).width;
+  const ta = Math.min(1, b * 1.6), fh = UM.boomBig ? L.um.mainFs + 6 : L.fs;
+  ctx.fillStyle = rgba(TH.bg, 0.75 * ta);
+  ctx.fillRect(cx - tw / 2 - 12, cy - fh * 0.8, tw + 24, fh * 1.6);
+  ctx.fillStyle = rgba(TH.hot, ta);
+  ctx.fillText(txt, cx - tw / 2, cy);
+  ctx.textBaseline = 'top';
+}
+
+const OSD ={ x: 60, y: 80, vx: 70, vy: 52, w: 160, h: 40 };
+function offUpdate(dt) {
+  OSD.x += OSD.vx * dt; OSD.y += OSD.vy * dt;
+  if (OSD.x < 10 || OSD.x + OSD.w > L.W - 10) { OSD.vx *= -1; OSD.x = clamp(OSD.x, 10, L.W - 10 - OSD.w); }
+  if (OSD.y < 10 || OSD.y + OSD.h > L.H - 10) { OSD.vy *= -1; OSD.y = clamp(OSD.y, 10, L.H - 10 - OSD.h); }
+}
+function drawOff() {
+  if (S.st < 0.6) return;
+  const a = Math.min(1, (S.st - 0.6) * 2);
+  ctx.textBaseline = 'top';
+  ctx.font = `700 ${L.fs + 2}px ${FONT}`;
+  const txt = 'NO SIGNAL', tw = ctx.measureText(txt).width;
+  OSD.w = tw + 44; OSD.h = L.lh * 2;
+  ctx.strokeStyle = rgba(TH.main, 0.5 * a); ctx.lineWidth = 1;
+  ctx.strokeRect(Math.round(OSD.x) + 0.5, Math.round(OSD.y) + 0.5, OSD.w, OSD.h);
+  ctx.fillStyle = rgba(TH.main, 0.75 * a);
+  ctx.fillText(txt, OSD.x + 22, OSD.y + OSD.h / 2 - (L.fs + 2) / 2);
+  if ((S.t % 1.6) < 1.0) textC(L.touch ? 'tap to power on' : 'press any key to power on', L.H - L.margin - L.lh * 1.5,
+    rgba(TH.main, 0.4 * a), `${L.fs}px ${FONT}`);
+}
+
+function drawAlarm() {
+  if (S.alarmT <= 0) return;
+  const k = Math.min(1, S.alarmT / 0.5) * (0.5 + 0.5 * Math.sin(S.t * 16));
+  ctx.globalAlpha = 1;
+  ctx.fillStyle = `rgba(255,40,30,${0.16 * k})`;
+  ctx.fillRect(0, 0, L.W, L.H);
+  const fs = Math.min(L.W / 11, 64);
+  ctx.font = `700 ${fs}px ${FONT}`;
+  ctx.textBaseline = 'top';
+  const txt = 'ACCESS DENIED', tw = ctx.measureText(txt).width;
+  const ty = L.logoY + L.logoH / 2 - fs / 2;
+  ctx.fillStyle = `rgba(0,0,0,${0.6 * Math.min(1, S.alarmT / 0.5)})`;
+  ctx.fillRect(L.W / 2 - tw / 2 - 24, ty - 14, tw + 48, fs + 28);
+  ctx.fillStyle = rgba(RED, 0.4 + 0.6 * k);
+  ctx.fillText(txt, L.W / 2 - tw / 2, ty);
+  ctx.strokeStyle = rgba(RED, 0.6 * k); ctx.lineWidth = 6;
+  ctx.strokeRect(8, 8, L.W - 16, L.H - 16);
+  ctx.lineWidth = 1;
+}
+
+function drawWaves() {
+  const maxR = Math.max(L.W, L.H) * 1.4;
+  ctx.globalAlpha = 1;
+  ctx.lineWidth = 2;
+  for (const w of waves) {
+    const r = (S.t - w.t0) * 1000;
+    if (r <= 0) continue;
+    ctx.strokeStyle = rgba(TH.main, Math.max(0, 1 - r / (maxR * 0.5)) * 0.45 * Math.min(1, w.s * 2));
+    ctx.beginPath(); ctx.arc(w.x, w.y, r, 0, Math.PI * 2); ctx.stroke();
+  }
+  ctx.lineWidth = 1;
+}
+
+function startBoot() {
+  timers = [];
+  S.state = 'boot'; S.st = 0; S.revealT = 0; bootIdx = 0;
+  logo.mode = 'hidden'; debris.length = 0; waves = []; rain.dur = 0; S.alarmT = 0;
+  term.lines = []; term.wrapped = []; term.queue = []; term.input = ''; kb.value = '';
+  term.welcomed = false; term.back = false;
+  PG.pct = rand(30, 50); PG.state = 'run';
+  S.pw = { mode: 'on', t0: S.t };
+  Snd.thump(); Snd.hum(true);
+}
+
+function startReveal() { S.state = 'reveal'; S.revealT = 0; }
+
+function goLive() {
+  S.state = 'live'; S.st = 0; S.revealT = 10;
+  if (!term.welcomed) { welcome(term.back); term.welcomed = true; term.back = false; }
+  if (!L.touch) kb.focus({ preventScroll: true });
+}
+
+function skip() {
+  timers = [];
+  debris.length = 0;
+  S.pw.mode = null;
+  for (const p of logoP) { p.x = p.tx; p.y = p.ty; p.vx = p.vy = 0; p.locked = true; p.landed = false; p.cur = p.gi; p.flash = 0.6; }
+  logo.mode = 'live'; logo.onDone = null;
+  S.flash = 0.2;
+  Snd.boom(); Snd.hum(true);
+  goLive();
+}
+
+function bootNow() {
+  if (REDUCED) { skip(); return; }
+  startBoot();
+}
+
+function powerOff() {
+  S.state = 'powering-off';
+  S.pw = { mode: 'off', t0: S.t };
+  Snd.down(); Snd.hum(false);
+  kb.blur();
+  after(0.85, () => { S.state = 'off'; S.st = 0; S.pw.mode = null; });
+}
+
+function powerOn() {
+  Snd.init();
+  timers = [];
+  term.lines = []; term.wrapped = []; term.queue = []; term.input = ''; kb.value = '';
+  term.welcomed = false; term.back = true;
+  S.revealT = 0;
+  Snd.thump(); Snd.hum(true);
+  if (REDUCED) { skip(); return; }
+  S.pw = { mode: 'on', t0: S.t };
+  startAssemble();
+}
+
+function pwVals() {
+  const pw = S.pw;
+  if (!pw.mode) return [1, 1, 1];
+  const t = S.t - pw.t0;
+  if (pw.mode === 'on') {
+    if (t < 0.1) return [lerp(0.02, 1, easeOut(t / 0.1)), 0.004, 3];
+    if (t < 0.45) { const k = easeOut((t - 0.1) / 0.35); return [1, lerp(0.004, 1, k), lerp(3, 1, k)]; }
+    pw.mode = null;
+    return [1, 1, 1];
+  }
+  if (t < 0.18) { const k = easeIn(t / 0.18); return [1, lerp(1, 0.004, k), lerp(1, 2.5, k)]; }
+  if (t < 0.36) { const k = easeIn((t - 0.18) / 0.18); return [lerp(1, 0.004, k), 0.004, 2.5]; }
+  if (t < 0.8) return [0.004, 0.004, lerp(2.5, 0, (t - 0.36) / 0.44)];
+  return [0.004, 0.004, 0];
+}
+
+function liveUpdate() {
+  if (REDUCED) return;
+  if (S.t > S.nextGlitch) {
+    const a = rand(0.25, 0.7);
+    S.glitchT = rand(0.1, 0.28); S.glitchAmt = a;
+    Snd.glitch(a * 0.6);
+    S.nextGlitch = S.t + rand(7, 14);
+    for (let i = 0; i < 12; i++) { const p = pick(logoP); p.vx += rand(-400, 400); }
+  }
+  if (S.t > S.nextSweep) { S.sweepT0 = S.t; S.nextSweep = S.t + rand(6, 10); }
+}
+
+function shockwave(x, y) {
+  waves.push({ x, y, t0: S.t, s: 1 });
+  spawnDebris(x, y, 18, 100, 500);
+  S.ab = Math.max(S.ab, 0.25);
+  Snd.pulse();
+}
+
+function update(dt) {
+  S.t += dt; S.st += dt;
+  if (timers.length) {
+    const due = timers.filter(t => S.t >= t.at);
+    if (due.length) {
+      timers = timers.filter(t => S.t < t.at);
+      due.sort((a, b) => a.at - b.at).forEach(t => t.fn());
+    }
+  }
+  const st = S.state;
+  if (st === 'boot') bootUpdate();
+  else if (st === 'reveal') {
+    S.revealT += dt;
+    if (S.revealT > 0.15 && S.revealT < 1.1) Snd.tick();
+    if (S.revealT >= 1.5) goLive();
+  } else if (st === 'live') liveUpdate();
+  else if (st === 'off') offUpdate(dt);
+  logoUpdate(dt);
+  unmuteUpdate(dt);
+  debrisUpdate(dt);
+  if (S.revealT > 0.3) progUpdate(dt);
+  termUpdate();
+  rainUpdate(dt);
+  if (waves.length) waves = waves.filter(w => (S.t - w.t0) * 1000 < Math.max(L.W, L.H) * 1.4);
+  S.shake *= Math.exp(-5 * dt);
+  S.ab *= Math.exp(-3.5 * dt);
+  S.flash *= Math.exp(-6 * dt);
+  if (S.glitchT > 0) { S.glitchT -= dt; S.gk = REDUCED ? 0 : S.glitchAmt * (0.5 + 0.5 * Math.random()); } else S.gk = 0;
+  if (S.alarmT > 0) S.alarmT -= dt;
+  if (!REDUCED) S.scroll += dt * 1.2;
+  PW = pwVals();
+}
+
+/* ================================================================
+   RENDER
+   ================================================================ */
+function render() {
+  ctx.setTransform(scale, 0, 0, scale, 0, 0);
+  const st = S.state;
+  drawBg(st === 'off' || st === 'init');
+  if (S.shake > 0.01) ctx.translate((Math.random() - 0.5) * 24 * S.shake, (Math.random() - 0.5) * 16 * S.shake);
+  ctx.textBaseline = 'top';
+  if (st === 'off') drawOff();
+  else if (st === 'boot') { drawBoot(); drawDebris(); drawWaves(); }
+  else if (st !== 'init') {
+    const rp = S.revealT;
+    drawStars(st === 'assemble' ? 0.5 : 0.5 + 0.5 * span(rp, 0, 1));
+    drawTerrain(span(rp, 0.2, 1.2));
+    drawSub(rp);
+    drawProgress(rp);
+    if (logo.mode !== 'melt') drawLogo();
+    drawDebris();
+    drawTerm(span(rp, 0.45, 1.25), span(rp, 1.05, 1.45));
+    if (logo.mode === 'melt') drawLogo();
+    drawWaves();
+    drawStatus(span(rp, 0, 0.5));
+    drawRain();
+    drawAlarm();
+    if (st === 'assemble') drawSkipHint();
+  }
+  if (st !== 'off' && st !== 'init') drawUnmute();
+  ctx.setTransform(scale, 0, 0, scale, 0, 0);
+  ctx.globalAlpha = 1;
+  if (GL) { present(); return; }
+  // 2D fallback: glitch slices + power-on/off line
+  if (S.gk > 0) {
+    const n = 3 + ((S.gk * 8) | 0);
+    for (let i = 0; i < n; i++) {
+      const y = rand(L.H), h = rand(4, 40), dx = (Math.random() - 0.5) * 80 * S.gk;
+      ctx.drawImage(scene, 0, y * scale, scene.width, h * scale, dx, y, L.W, h);
+    }
+  }
+  if (S.flash > 0.01) { ctx.fillStyle = `rgba(255,255,255,${S.flash})`; ctx.fillRect(0, 0, L.W, L.H); }
+  if (S.pw.mode || st === 'powering-off') {
+    const [sx, sy, b] = PW;
+    const w = L.W * sx, h = Math.max(2, L.H * sy);
+    ctx.fillStyle = '#000';
+    ctx.fillRect(0, 0, L.W, (L.H - h) / 2);
+    ctx.fillRect(0, (L.H + h) / 2, L.W, (L.H - h) / 2 + 1);
+    ctx.fillRect(0, 0, (L.W - w) / 2, L.H);
+    ctx.fillRect((L.W + w) / 2, 0, (L.W - w) / 2 + 1, L.H);
+    ctx.fillStyle = `rgba(255,248,235,${clamp(1 - Math.min(sx, sy) * 4, 0, 1) * Math.min(1, b)})`;
+    ctx.fillRect((L.W - w) / 2, (L.H - h) / 2, w, h);
+  }
+}
+
+function present() {
+  const { gl, u, tex } = GL;
+  gl.bindTexture(gl.TEXTURE_2D, tex);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, scene);
+  gl.generateMipmap(gl.TEXTURE_2D);
+  gl.uniform2f(u.R, scene.width, scene.height);
+  gl.uniform1f(u.tm, S.t);
+  gl.uniform1f(u.ab, (0.7 + S.ab * 16) * scale);
+  gl.uniform1f(u.gk, S.gk);
+  gl.uniform1f(u.cv, curve());
+  gl.uniform1f(u.fl, S.flash);
+  gl.uniform1f(u.sc, Math.max(2, 3 * scale));
+  gl.uniform1f(u.mo, REDUCED ? 0 : 1);
+  gl.uniform3f(u.sq, PW[0], PW[1], PW[2]);
+  gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+}
+
+/* ================================================================
+   INPUT
+   ================================================================ */
+const MODS = new Set(['Shift', 'Control', 'Alt', 'Meta', 'CapsLock', 'Fn', 'OS', 'Dead', 'Unidentified']);
+const KONAMI = ['ArrowUp', 'ArrowUp', 'ArrowDown', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'ArrowLeft', 'ArrowRight', 'b', 'a'];
+let kIdx = 0;
+function konamiCheck(k) {
+  const kk = k.length === 1 ? k.toLowerCase() : k;
+  if (kk === KONAMI[kIdx]) {
+    kIdx++;
+    if (kIdx === KONAMI.length) { kIdx = 0; setTimeout(konami, 0); }
+  } else kIdx = kk === KONAMI[0] ? 1 : 0;
+}
+function konami() {
+  if (S.state !== 'live' || logo.mode !== 'live') return;
+  term.input = ''; kb.value = '';
+  out([C('up up down down left right left right b a', 'hot')]);
+  out([C('cheat mode enabled. +30 lives.', 'hot')]);
+  out([C('still under construction, though.', 'dim')]);
+  vortex();
+  S.flash = 0.3; S.ab = 1;
+  Snd.whoosh(2); Snd.chime();
+}
+
+addEventListener('keydown', e => {
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  const k = e.key;
+  konamiCheck(k);
+  if (MODS.has(k)) return;
+  const st = S.state;
+  if (st === 'init') return;
+  Snd.init(); // first key press unlocks audio
+  if (st === 'off') { e.preventDefault(); powerOn(); return; }
+  if (st === 'boot' || st === 'assemble' || st === 'reveal') {
+    if (k === 'Escape' || k === 'Enter' || k === ' ') { e.preventDefault(); skip(); }
+    else if (k === 'm' || k === 'M') Snd.set(!Snd.on);
+    return;
+  }
+  if (st !== 'live') { e.preventDefault(); return; }
+  if (document.activeElement !== kb) kb.focus({ preventScroll: true });
+  if (k === 'Enter') {
+    e.preventDefault();
+    submit();
+  } else if (k === 'ArrowUp' || k === 'ArrowDown') {
+    e.preventDefault();
+    if (!term.hist.length) return;
+    term.hi = clamp(term.hi + (k === 'ArrowUp' ? -1 : 1), 0, term.hist.length);
+    term.input = term.hi >= term.hist.length ? '' : term.hist[term.hi];
+    kb.value = term.input;
+  } else if (k === 'Tab') {
+    e.preventDefault();
+    complete();
+  } else if (k === 'Escape') {
+    term.input = ''; kb.value = '';
+  }
+});
+
+function submit() {
+  const v = term.input;
+  term.input = ''; kb.value = '';
+  term.lastKey = S.t;
+  Snd.key();
+  run(v);
+}
+
+kb.addEventListener('input', () => {
+  if (S.state !== 'live') { kb.value = term.input; return; }
+  const raw = kb.value;
+  const nl = raw.search(/[\r\n]/);
+  if (nl >= 0) { term.input = raw.slice(0, nl).slice(0, 160); submit(); return; }
+  term.input = raw.slice(0, 160);
+  if (raw.length > 160) kb.value = term.input;
+  term.lastKey = S.t;
+  Snd.key();
+});
+
+const inTerm = p => p.x >= L.termX && p.x <= L.termX + L.termW && p.y >= L.termY && p.y <= L.termY + L.termH;
+
+addEventListener('pointerdown', e => {
+  const p = toScene(e.clientX, e.clientY);
+  M.x = p.x; M.y = p.y;
+  if (e.pointerType !== 'mouse') M.active = true;
+  const st = S.state;
+  if (st === 'init') return;
+  const locked = sndLocked();
+  Snd.init(); // mouse clicks unlock audio here; touch unlocks on pointerup
+  if (st === 'off') { powerOn(); return; }
+  if (st === 'boot' || st === 'assemble' || st === 'reveal') {
+    // touch: the first tap only turns sound on, later taps skip the intro
+    if (e.pointerType !== 'mouse' && !locked) skip();
+    return;
+  }
+  if (st !== 'live') return;
+  if (hit(L.sndRect, p)) { if (!locked) Snd.set(!Snd.on); return; }
+  if (locked && hit(UM.rect, p)) return; // the unmute button only unmutes
+  if (inTerm(p)) return;
+  shockwave(p.x, p.y);
+});
+addEventListener('pointerup', e => {
+  if (e.pointerType !== 'mouse') M.active = false;
+  if (S.state !== 'init') Snd.init();
+});
+addEventListener('pointercancel', () => { M.active = false; });
+addEventListener('pointermove', e => {
+  const p = toScene(e.clientX, e.clientY);
+  M.x = p.x; M.y = p.y; M.active = true;
+});
+document.documentElement.addEventListener('mouseleave', () => { M.active = false; });
+addEventListener('mousedown', e => { if (S.state === 'live') e.preventDefault(); });
+addEventListener('click', e => {
+  if (S.state !== 'live') return;
+  const p = toScene(e.clientX, e.clientY);
+  if (!L.touch || inTerm(p)) kb.focus({ preventScroll: true });
+});
+
+let rzT = 0;
+const onResize = () => { clearTimeout(rzT); rzT = setTimeout(resize, 80); };
+addEventListener('resize', onResize);
+if (window.visualViewport) window.visualViewport.addEventListener('resize', onResize);
+
+document.addEventListener('visibilitychange', () => {
+  if (!Snd.c) return;
+  if (document.hidden) Snd.c.suspend().catch(() => {});
+  else Snd.c.resume().catch(() => {});
+});
+
+/* ================================================================
+   LOOP
+   ================================================================ */
+let last = performance.now(), perfAcc = 0, perfN = 0;
+function frame(now) {
+  const raw = (now - last) / 1000;
+  last = now;
+  const dt = Math.min(0.05, Math.max(0, raw));
+  update(dt);
+  render();
+  // adaptive resolution: step down if the GPU can't keep up (ignore throttled background frames)
+  if (S.state === 'live' && !document.hidden && raw > 0 && raw < 0.12) {
+    perfAcc += raw; perfN++;
+    if (perfN >= 120) {
+      if (perfAcc / perfN > 1 / 42 && qMul > 0.55) { qMul *= 0.8; resize(); }
+      perfAcc = 0; perfN = 0;
+    }
+  }
+  requestAnimationFrame(frame);
+}
+
+async function start() {
+  setupRender();
+  try {
+    await Promise.race([
+      Promise.all([document.fonts.load(`400 16px "JetBrains Mono"`), document.fonts.load(`700 16px "JetBrains Mono"`)]),
+      new Promise(r => setTimeout(r, 2500)),
+    ]);
+  } catch (e) { /* fall back to system monospace */ }
+  resize();
+  if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', () => resize());
+  // Try to start audio right away: it plays if this browser allows autoplay for the site,
+  // otherwise it waits (suspended) for the first click, tap or key and the invitation shows.
+  Snd.init();
+  if (QS.has('live')) skip(); else bootNow();
+  last = performance.now();
+  requestAnimationFrame(frame);
+}
+start();
+})();
+</script>
+</body>
+</html>
