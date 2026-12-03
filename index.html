@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <title>shinrakit — under reconstruction</title>
 <meta name="description" content="shinrakit is being rebuilt from scratch. Something interesting is on the way.">
 <meta name="theme-color" content="#05041a">
@@ -19,7 +19,7 @@
   html, body { margin: 0; height: 100%; background: #000; overflow: hidden; overscroll-behavior: none; }
   body { touch-action: none; -webkit-tap-highlight-color: transparent; -webkit-user-select: none; user-select: none; }
   #screen { position: fixed; left: 0; top: 0; display: block; transform-origin: 50% 50%; }
-  #kb { position: fixed; left: 0; bottom: 0; width: 1px; height: 1px; opacity: 0; border: 0; padding: 0; margin: 0;
+  #kb { position: fixed; left: 0; top: 0; width: 1px; height: 1px; opacity: 0; border: 0; padding: 0; margin: 0;
         resize: none; font-size: 16px; color: transparent; background: transparent; caret-color: transparent; pointer-events: none; }
   .sr { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
   .fx { position: fixed; inset: 0; pointer-events: none; display: none;
@@ -252,7 +252,10 @@ function setupRender() {
 const curve = () => (L.mobile ? 0.16 : 0.22);
 
 // Map a screen point to scene coordinates through the same barrel bend as the shader.
+// The canvas may be shifted to follow the visible area (see placeCanvas), so measure from its corner.
 function toScene(x, y) {
+  const r = cv.getBoundingClientRect();
+  x -= r.left; y -= r.top;
   if (!GL) return { x, y };
   const u = x / L.W, v = 1 - y / L.H;
   const cx = u * 2 - 1, cy = v * 2 - 1, k = curve();
@@ -518,9 +521,18 @@ function resize() {
   }
   cv.style.width = W + 'px';
   cv.style.height = H + 'px';
+  placeCanvas();
   layout(W, H);
   buildAtlas();
   bgGrad = null;
+}
+
+// When a phone keyboard opens, some browsers shrink only the visible area and scroll it
+// down inside the page. Keep the canvas on top of whatever part is actually visible.
+function placeCanvas() {
+  const vv = window.visualViewport;
+  const x = vv ? Math.round(vv.offsetLeft) : 0, y = vv ? Math.round(vv.offsetTop) : 0;
+  cv.style.transform = x || y ? `translate(${x}px, ${y}px)` : '';
 }
 
 /* ================================================================
@@ -2182,7 +2194,10 @@ addEventListener('click', e => {
 let rzT = 0;
 const onResize = () => { clearTimeout(rzT); rzT = setTimeout(resize, 80); };
 addEventListener('resize', onResize);
-if (window.visualViewport) window.visualViewport.addEventListener('resize', onResize);
+if (window.visualViewport) {
+  window.visualViewport.addEventListener('resize', () => { placeCanvas(); onResize(); });
+  window.visualViewport.addEventListener('scroll', placeCanvas);
+}
 
 document.addEventListener('visibilitychange', () => {
   if (!Snd.c) return;
