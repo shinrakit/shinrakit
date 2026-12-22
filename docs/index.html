@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html lang="th">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>สำนักงานนายจิรกิตต์ หมูหล้า · Portfolio ของ Chirakit Mula</title>
+    <meta name="description" content="Portfolio ของจิรกิตต์ หมูหล้า (Chirakit Mula) นักศึกษาวิทยาการคอมพิวเตอร์ นักพัฒนา Full-stack และ AI ในรูปแบบเว็บไซต์ราชการ">
+    <link rel="canonical" href="https://shinrakit.me/">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="สำนักงานนายจิรกิตต์ หมูหล้า">
+    <meta property="og:title" content="สำนักงานนายจิรกิตต์ หมูหล้า · Portfolio ของ Chirakit Mula">
+    <meta property="og:description" content="Portfolio ของจิรกิตต์ หมูหล้า (Chirakit Mula) นักศึกษาวิทยาการคอมพิวเตอร์ นักพัฒนา Full-stack และ AI ในรูปแบบเว็บไซต์ราชการ">
+    <meta property="og:url" content="https://shinrakit.me/">
+    <meta property="og:image" content="https://shinrakit.me/og.jpg">
+    <meta property="og:locale" content="th_TH">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="sitemap" href="/sitemap.xml">
+    <meta name="theme-color" content="#0b2f6b">
+    <link rel="icon" href="/favicon.png" type="image/png" sizes="48x48">
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+    <script>
+      document.documentElement.classList.add('js');
+      try {
+        var fs = localStorage.getItem('office-fs');
+        if (fs) document.documentElement.style.fontSize = fs + '%';
+      } catch (e) {}
+    </script>
+    <link rel="stylesheet" href="/assets/css/office.css">
+  </head>
+  <body>
+    <a class="skip" href="#main">ข้ามไปที่เนื้อหา</a>
+
+    <!-- rubber-stamp ink: speckles + a slight wobble -->
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+      <filter id="ink" x="-10%" y="-10%" width="120%" height="120%" color-interpolation-filters="sRGB">
+        <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" seed="7" result="noise"></feTurbulence>
+        <feColorMatrix in="noise" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -3.2 0 0 0 2.6" result="mask"></feColorMatrix>
+        <feComposite in="SourceGraphic" in2="mask" operator="in" result="speckled"></feComposite>
+        <feTurbulence type="turbulence" baseFrequency="0.04" numOctaves="2" seed="3" result="warp"></feTurbulence>
+        <feDisplacementMap in="speckled" in2="warp" scale="2.5" xChannelSelector="R" yChannelSelector="G"></feDisplacementMap>
+      </filter>
+    </svg>
+
+    <div class="shell" id="top">
+      <div class="topbar">
+        <span data-today>22 ธันวาคม พ.ศ. 2569</span>
+        <div class="topbar-tools">
+          <span class="fs" role="group" aria-label="ขนาดตัวอักษร">
+            ขนาดตัวอักษร
+            <button type="button" data-fs="-1" aria-label="ลดขนาดตัวอักษร">ก-</button>
+            <button type="button" data-fs="0" aria-label="ขนาดตัวอักษรปกติ">ก</button>
+            <button type="button" data-fs="1" aria-label="เพิ่มขนาดตัวอักษร">ก+</button>
+          </span>
+          <span class="lang">ภาษา: <b>ไทย</b> | <a href="/new/" lang="en" hreflang="en">English</a> <span class="muted-tag">(ฉบับราชการอยู่ระหว่างจัดซื้อจัดจ้าง ใช้ New Era ไปพลางก่อน)</span></span>
+        </div>
+      </div>
+
+      <header class="banner">
+        <a class="banner-home" href="/" aria-label="หน้าแรก สำนักงานนายจิรกิตต์ หมูหล้า">
+          <img class="seal" id="seal-banner" src="/assets/img/emblem.webp" width="96" height="96" alt="" decoding="async">
+        </a>
+        <div class="banner-text">
+          <p class="banner-name">สำนักงานนายจิรกิตต์ หมูหล้า</p>
+          <p class="banner-en">Office of Mr. Chirakit Mula · Software Development Division</p>
+          <p class="banner-motto-row"><span class="banner-motto">ซื่อสัตย์ สุจริต เขียนเทสต์ก่อนถูกสั่ง</span> <a class="banner-alt" href="/new/th/">เว็บเวอร์ชัน New Era »</a></p>
+        </div>
+        <!-- banner slideshow: pictures are 1200 × 450 (8:3), shown at up to 480 × 180 -->
+        <div class="slides" data-slides role="region" aria-roledescription="สไลด์โชว์" aria-label="ภาพประชาสัมพันธ์">
+          <div class="slides-view">
+            <a class="slide is-on" href="/about/"><img src="/assets/img/slides/slide-1-welcome.webp" width="1200" height="450" alt="ยินดีต้อนรับสู่เว็บไซต์สำนักงานนายจิรกิตต์ หมูหล้า" decoding="async"></a>
+            <a class="slide" href="#" data-pr-open><img data-src="/assets/img/slides/slide-2-internship.webp" width="1200" height="450" alt="ประกาศด่วน กำลังหาที่ฝึกงาน 10 เดือน พ.ค. 2570 – มี.ค. 2571" decoding="async"></a>
+            <a class="slide" href="/projects/schoolsos/"><img data-src="/assets/img/slides/slide-3-award.webp" width="1200" height="450" alt="ขอแสดงความยินดี ทีม SchoolSOS ได้รับรางวัลที่ 1 การแข่งขัน Pinto OpenClaw Agent Hackathon" decoding="async"></a>
+            <a class="slide" href="/#research"><img data-src="/assets/img/slides/slide-4-research.webp" width="1200" height="450" alt="นำเสนอผลงานวิจัยที่ SCI-2026 International Conference ฮานอย เมษายน พ.ศ. 2569" decoding="async"></a>
+          </div>
+          <p class="slides-nav"><button type="button" data-slide="0" aria-label="ภาพที่ 1" aria-current="true">1</button><button type="button" data-slide="1" aria-label="ภาพที่ 2">2</button><button type="button" data-slide="2" aria-label="ภาพที่ 3">3</button><button type="button" data-slide="3" aria-label="ภาพที่ 4">4</button></p>
+        </div>
+      </header>
+      <div class="stripe" aria-hidden="true"></div>
+      <div class="ticker" data-ticker role="region" aria-label="ข่าวด่วน">
+        <p class="ticker-label"><span class="blink">ข่าวด่วน</span></p>
+        <div class="ticker-window">
+          <div class="ticker-track">
+            <p class="ticker-run"><span class="ticker-sep" aria-hidden="true">★</span><a href="#" data-pr-open>ประกาศ นายจิรกิตต์ หมูหล้า กำลังหาที่ฝึกงาน 10 เดือน (พ.ค. 2570 – มี.ค. 2571) สายงาน DevSecOps · Security Engineering · Application Security · Full-stack</a><span class="ticker-sep" aria-hidden="true">★</span><a href="/projects/schoolsos/">ขอแสดงความยินดีกับทีม SchoolSOS ได้รับรางวัลที่ 1 การแข่งขัน Pinto OpenClaw Agent Hackathon ประจำปี พ.ศ. 2569</a><span class="ticker-sep" aria-hidden="true">★</span><a href="/#research">นำเสนอผลงานวิจัยที่ SCI-2026 International Conference ณ กรุงฮานอย เมื่อเดือนเมษายน พ.ศ. 2569</a><span class="ticker-sep" aria-hidden="true">★</span><a href="/resume.pdf" target="_blank" rel="noopener">ดาวน์โหลดประวัติย่อ (PDF) ได้แล้ววันนี้ ไม่ต้องกรอกแบบฟอร์ม</a><span class="ticker-sep" aria-hidden="true">★</span><a href="mailto:chirakitmula@gmail.com">ติดต่อสอบถาม chirakitmula@gmail.com ส่งได้ตลอด 24 ชั่วโมง ไม่เว้นวันหยุดราชการ</a></p>
+            <p class="ticker-run" aria-hidden="true"><span class="ticker-sep" aria-hidden="true">★</span><a href="#" data-pr-open tabindex="-1">ประกาศ นายจิรกิตต์ หมูหล้า กำลังหาที่ฝึกงาน 10 เดือน (พ.ค. 2570 – มี.ค. 2571) สายงาน DevSecOps · Security Engineering · Application Security · Full-stack</a><span class="ticker-sep" aria-hidden="true">★</span><a href="/projects/schoolsos/" tabindex="-1">ขอแสดงความยินดีกับทีม SchoolSOS ได้รับรางวัลที่ 1 การแข่งขัน Pinto OpenClaw Agent Hackathon ประจำปี พ.ศ. 2569</a><span class="ticker-sep" aria-hidden="true">★</span><a href="/#research" tabindex="-1">นำเสนอผลงานวิจัยที่ SCI-2026 International Conference ณ กรุงฮานอย เมื่อเดือนเมษายน พ.ศ. 2569</a><span class="ticker-sep" aria-hidden="true">★</span><a href="/resume.pdf" target="_blank" rel="noopener" tabindex="-1">ดาวน์โหลดประวัติย่อ (PDF) ได้แล้ววันนี้ ไม่ต้องกรอกแบบฟอร์ม</a><span class="ticker-sep" aria-hidden="true">★</span><a href="mailto:chirakitmula@gmail.com" tabindex="-1">ติดต่อสอบถาม chirakitmula@gmail.com ส่งได้ตลอด 24 ชั่วโมง ไม่เว้นวันหยุดราชการ</a></p>
+          </div>
+        </div>
+        <button type="button" class="ticker-btn" data-ticker-toggle>หยุด</button>
+      </div>
+
+      <div class="body">
+        <!-- side menu: sticks to the screen; a scrolling strip on phones -->
+        <nav class="side-menu" aria-label="เมนูหลัก">
+          <div class="box menu-box">
+            <p class="box-head">เมนูหลัก</p>
+            <ul class="menu" data-menu>
+              <li>
+                  <a href="#top" data-spy="summary" aria-current="location">
+                    <span class="m-label">
+                      <span class="only-wide">หน้าแรก</span><span class="only-narrow">หน้าแรก</span>
+                      
+                    </span>
+                    <span class="m-official only-wide">สรุปใน 10 วินาที</span>
+                  </a>
+                  
+                </li><li>
+                  <a href="/about/">
+                    <span class="m-label">
+                      <span class="only-wide">เกี่ยวกับผม</span><span class="only-narrow">เกี่ยวกับผม</span>
+                      
+                    </span>
+                    <span class="m-official only-wide">ประวัติผู้บริหาร</span>
+                  </a>
+                  
+                </li><li>
+                  <a href="#projects" data-spy="projects">
+                    <span class="m-label">
+                      <span class="only-wide">ผลงาน</span><span class="only-narrow">ผลงาน</span>
+                      <span class="new">ใหม่!</span>
+                    </span>
+                    <span class="m-official only-wide">ผลงานตามภารกิจ</span>
+                  </a>
+                  <ul class="submenu only-wide">
+                      <li><a href="/projects/promptpres/">PromptPre’s</a></li><li><a href="/projects/uac/">University Activity Center</a></li><li><a href="/projects/kinyangdeechao/">Kin Yang Dee Chao</a></li><li><a href="/projects/schoolsos/">SchoolSOS</a></li>
+                    </ul>
+                </li><li>
+                  <a href="#research" data-spy="research">
+                    <span class="m-label">
+                      <span class="only-wide">งานวิจัยและรางวัล</span><span class="only-narrow">งานวิจัย</span>
+                      
+                    </span>
+                    <span class="m-official only-wide">ประกาศและเกียรติประวัติ</span>
+                  </a>
+                  
+                </li><li>
+                  <a href="#contact" data-spy="contact">
+                    <span class="m-label">
+                      <span class="only-wide">ติดต่อ</span><span class="only-narrow">ติดต่อ</span>
+                      
+                    </span>
+                    <span class="m-official only-wide">ติดต่อหน่วยงาน</span>
+                  </a>
+                  
+                </li>
+              <li>
+                <a href="/resume.pdf" target="_blank" rel="noopener">
+                  <span class="m-label"><span class="only-wide">ประวัติย่อ (PDF)</span><span class="only-narrow">ประวัติย่อ</span></span>
+                  <span class="m-official only-wide">แบบฟอร์มประวัติย่อ</span>
+                </a>
+              </li>
+              <li>
+                <a class="back" href="/new/th/">
+                  <span class="only-wide">เว็บเวอร์ชัน New Era »</span><span class="only-narrow">New Era »</span>
+                </a>
+              </li>
+            </ul>
+            <button type="button" class="bar-stamp only-narrow" data-stamp-toggle aria-pressed="false">
+              <span class="stamp-ico" aria-hidden="true"></span><span data-stamp-label>หยิบตรายาง</span>
+            </button>
+          </div>
+
+          <div class="box tools only-wide">
+            <p class="box-head">เครื่องมือ</p>
+            <div class="box-body">
+              <button type="button" class="btn98 tool-btn" data-stamp-toggle aria-pressed="false">
+                <span class="stamp-ico" aria-hidden="true"></span><span data-stamp-label>หยิบตรายาง</span>
+              </button>
+              <button type="button" class="btn98 tool-btn" data-stamp-clear>ลบตราทั้งหมด</button>
+              <p class="ink-meter" data-ink></p>
+              <p class="tool-hint">หยิบตรายางแล้วคลิกบนกระดาษเพื่อประทับตรา กด Esc เพื่อวาง</p>
+            </div>
+          </div>
+        </nav>
+
+        <main class="main" id="main" tabindex="-1">
+          
+  <h1 class="visually-hidden">สำนักงานนายจิรกิตต์ หมูหล้า · หน้าแรก</h1>
+
+  <section class="sec" id="summary" aria-labelledby="h-summary">
+  <div class="summary">
+    <h2 class="summary-head" id="h-summary">
+      สรุปใน 10 วินาที <small>สำหรับผู้บริหารที่ไม่มีเวลาอ่าน</small>
+    </h2>
+    <p class="summary-status">
+      <span class="new">ด่วน!</span>
+      <a href="#summary" data-pr-open>กำลังหาที่ฝึกงาน 10 เดือน <span class="summary-period">พ.ค. 2570 – มี.ค. 2571</span></a>
+    </p>
+    <div class="summary-body">
+      <figure class="summary-photo">
+        
+<img src="/assets/img/portrait-720.webp" srcset="/assets/img/portrait-200.webp 200w, /assets/img/portrait-400.webp 400w, /assets/img/portrait-600.webp 600w" alt="รูปถ่ายนายจิรกิตต์ หมูหล้า" sizes="(max-width: 760px) 8.5rem, 11rem" loading="eager" decoding="async" width="720" height="960">
+      </figure>
+      <div class="summary-who">
+        <p class="summary-name">นายจิรกิตต์ หมูหล้า <span lang="en">(Chirakit Mula)</span></p>
+        <p class="summary-role">นักศึกษาวิทยาการคอมพิวเตอร์ · นักพัฒนา Full-stack และ AI</p>
+      </div>
+      <table class="tbl tbl--kv summary-tbl">
+        <tbody>
+          <tr><th scope="row">สายงานที่สนใจ</th><td>DevSecOps · Security Engineering · Application Security · Full-stack</td></tr>
+          <tr><th scope="row">เกรดเฉลี่ยสะสม</th><td><b>3.87</b> วิทยาการคอมพิวเตอร์</td></tr>
+          <tr><th scope="row">รางวัล</th><td><b>รางวัลที่ 1</b> Pinto OpenClaw Agent Hackathon</td></tr>
+          <tr><th scope="row">งานวิจัย</th><td><b>SCI-2026</b> ร่วมเขียนและนำเสนองานวิจัย ที่ฮานอย</td></tr>
+          <tr><th scope="row">งานทดสอบ</th><td><b>700+</b> เทสต์อัตโนมัติในโปรเจกต์จบ</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="summary-actions">
+      <a class="btn-main" href="#projects">ดูผลงาน 4 เรื่อง ↓</a>
+      <span class="links">[ <a href="/resume.pdf" target="_blank" rel="noopener">ประวัติย่อ (PDF)</a> | <a href="mailto:chirakitmula@gmail.com">อีเมล</a> | <a href="https://github.com/shinrakit" target="_blank" rel="noopener">GitHub</a> | <a href="https://www.linkedin.com/in/chirakitmula" target="_blank" rel="noopener">LinkedIn</a> ]</span>
+    </p>
+  </div>
+</section>
+
+  
+  <section class="sec" id="projects" aria-labelledby="h-projects">
+    <h2 class="sec-head" id="h-projects">ผลงาน <small>ผลงานตามภารกิจ ประจำปีงบประมาณ พ.ศ. 2569</small></h2>
+    <p class="lead">
+      ผลงาน 4 เรื่องที่ผมเป็นผู้นำหรือร่วมนำ แต่ละเรื่องสรุปไว้สั้นๆ กด “อ่านบันทึกฉบับเต็ม” เพื่อดูรายละเอียดทั้งหมด
+    </p>
+    <div class="pcards">
+      <article class="pcard" data-autostamp aria-labelledby="pc-promptpres">
+  <p class="pcard-head">เรื่องที่ 1 <span>ที่ ผก ๐๐๐๑/๒๕๖๙</span></p>
+  <h3 class="pcard-title" id="pc-promptpres"><a href="/projects/promptpres/">PromptPre’s</a></h3>
+  <p class="pcard-tag">โค้ช AI ช่วยฝึกการนำเสนอสำหรับนักศึกษาไทย</p>
+  <table class="pcard-tbl">
+    <tbody>
+      <tr><th scope="row">ประเภท</th><td>โปรเจกต์จบ (Senior project) · พ.ศ. 2569 – ปัจจุบัน · ทีม 3 คน</td></tr>
+      <tr><th scope="row">บทบาท</th><td>หัวหน้าทีมและนักพัฒนาหลัก</td></tr>
+      <tr><th scope="row">ผลงาน</th><td><b>8</b> เกณฑ์การให้คะแนนต่อวิดีโอ<br><b>700+</b> เทสต์ unit และ Playwright E2E</td></tr>
+    </tbody>
+  </table>
+  <p class="pcard-actions"><a class="btn-main" href="/projects/promptpres/">อ่านบันทึกฉบับเต็ม »</a> <span class="links">[ <a href="https://promptpres.app/" target="_blank" rel="noopener">เว็บไซต์ที่ใช้งานจริง</a> ]</span></p>
+  <span class="stamp stamp--blue stamp--box stamp--auto pcard-stamp" style="--rot:6deg">
+  <span class="stamp-main">ผ่านการทดสอบ</span>
+  <span class="stamp-sub">700+ รายการ</span>
+</span>
+</article><article class="pcard" data-autostamp aria-labelledby="pc-uac">
+  <p class="pcard-head">เรื่องที่ 2 <span>ที่ ผก ๐๐๐๒/๒๕๖๙</span></p>
+  <h3 class="pcard-title" id="pc-uac"><a href="/projects/uac/">University Activity Center</a></h3>
+  <p class="pcard-tag">แพลตฟอร์มลงทะเบียนและเช็คอินกิจกรรม</p>
+  <table class="pcard-tbl">
+    <tbody>
+      <tr><th scope="row">ประเภท</th><td>โปรเจกต์ทีม · พ.ศ. 2569 · ทีม 3 คน</td></tr>
+      <tr><th scope="row">บทบาท</th><td>นักพัฒนา Full-stack หลัก</td></tr>
+      <tr><th scope="row">ผลงาน</th><td><b>36</b> REST API endpoints<br><b>61</b> เทสต์ Vitest / Supertest</td></tr>
+    </tbody>
+  </table>
+  <p class="pcard-actions"><a class="btn-main" href="/projects/uac/">อ่านบันทึกฉบับเต็ม »</a> <span class="links">[ <a href="https://github.com/shinrakit/university-activity-center" target="_blank" rel="noopener">ซอร์สโค้ด</a> ]</span></p>
+  <span class="stamp stamp--blue stamp--box stamp--auto pcard-stamp" style="--rot:-5deg">
+  <span class="stamp-main">ตรวจสอบแล้ว</span>
+  <span class="stamp-sub">เทสต์ 61 รายการ</span>
+</span>
+</article><article class="pcard" data-autostamp aria-labelledby="pc-kinyangdeechao">
+  <p class="pcard-head">เรื่องที่ 3 <span>ที่ ผก ๐๐๐๓/๒๕๖๙</span></p>
+  <h3 class="pcard-title" id="pc-kinyangdeechao"><a href="/projects/kinyangdeechao/">Kin Yang Dee Chao</a></h3>
+  <p class="pcard-tag">แอปแนะนำเมนูจากรูปวัตถุดิบด้วย AI (Android)</p>
+  <table class="pcard-tbl">
+    <tbody>
+      <tr><th scope="row">ประเภท</th><td>โปรเจกต์วิชา Mobile App Development · พ.ศ. 2569 · ทีม 5 คน</td></tr>
+      <tr><th scope="row">บทบาท</th><td>หัวหน้าทีมและนักพัฒนาหลัก</td></tr>
+      <tr><th scope="row">ผลงาน</th><td><b>65</b> สูตรอาหารแบบออฟไลน์<br><b>200+</b> เทสต์อัตโนมัติ</td></tr>
+    </tbody>
+  </table>
+  <p class="pcard-actions"><a class="btn-main" href="/projects/kinyangdeechao/">อ่านบันทึกฉบับเต็ม »</a> <span class="links">[ <a href="https://youtu.be/Agw7c-Epf-U" target="_blank" rel="noopener">วิดีโอสาธิต</a> ]</span></p>
+  <span class="stamp stamp--red stamp--round stamp--auto pcard-stamp" style="--rot:12deg">
+  <span class="stamp-main">ชิมแล้ว</span>
+  <span class="stamp-sub">อร่อย</span>
+</span>
+</article><article class="pcard" data-autostamp aria-labelledby="pc-schoolsos">
+  <p class="pcard-head">เรื่องที่ 4 <span>ที่ ผก ๐๐๐๔/๒๕๖๙</span></p>
+  <h3 class="pcard-title" id="pc-schoolsos"><a href="/projects/schoolsos/">SchoolSOS</a></h3>
+  <p class="pcard-tag">แพลตฟอร์มแจ้งเหตุในโรงเรียนด้วย AI</p>
+  <table class="pcard-tbl">
+    <tbody>
+      <tr><th scope="row">ประเภท</th><td>โปรเจกต์แฮกกาธอน · รางวัลที่ 1 · พ.ศ. 2569 · ทีม 5 คน</td></tr>
+      <tr><th scope="row">บทบาท</th><td>Business Analyst และ Project Manager</td></tr>
+      <tr><th scope="row">ผลงาน</th><td><b>ที่ 1</b> รางวัลในงานแฮกกาธอน<br><b>4</b> บทบาทของ AI agent (PM, Design, Dev, QA)</td></tr>
+    </tbody>
+  </table>
+  <p class="pcard-actions"><a class="btn-main" href="/projects/schoolsos/">อ่านบันทึกฉบับเต็ม »</a> <span class="links">[ <a href="https://school-sos-frontend.pages.dev/" target="_blank" rel="noopener">เว็บไซต์ที่ใช้งานจริง</a> ]</span></p>
+  <span class="stamp stamp--red stamp--box stamp--auto pcard-stamp" style="--rot:-8deg">
+  <span class="stamp-main">ชนะเลิศ</span>
+  <span class="stamp-sub">รางวัลที่ 1</span>
+</span>
+</article>
+    </div>
+  </section>
+
+  
+  <section class="sec" id="research" aria-labelledby="h-research">
+    <h2 class="sec-head" id="h-research">งานวิจัยและรางวัล <small>ประกาศและเกียรติประวัติ</small></h2>
+    <div class="tools-inline only-narrow">
+  <button type="button" class="btn98 tool-btn" data-stamp-toggle aria-pressed="false">
+    <span class="stamp-ico" aria-hidden="true"></span><span data-stamp-label>หยิบตรายาง</span>
+  </button>
+  <button type="button" class="btn98 tool-btn" data-stamp-clear>ลบตราทั้งหมด</button>
+  <span class="ink-meter" data-ink></span>
+</div>
+    <article class="paper decree" data-stampable>
+      <span class="stamp stamp--blue stamp--box stamp--auto decree-stamp" style="--rot:-8deg">
+  <span class="stamp-main">เผยแพร่แล้ว</span>
+  
+</span>
+      <div class="decree-head">
+        <img class="seal" id="seal-decree" src="/assets/img/emblem.webp" width="76" height="76" alt="" decoding="async">
+        <p class="decree-kind">ประกาศสำนักงานนายจิรกิตต์ หมูหล้า</p>
+        <p class="decree-subject">เรื่อง การนำเสนอผลงานวิจัยในเวทีวิชาการนานาชาติ</p>
+      </div>
+      <hr class="decree-rule">
+      <p class="para">ด้วย นายจิรกิตต์ หมูหล้า ในฐานะผู้ร่วมเขียนและผู้นำเสนอ ได้นำเสนอผลงานวิจัย เรื่อง</p>
+      <h3 class="decree-title">“Smart Computing Framework for Multimodal Presentation Skill Assessment with Privacy Preservation and Rubric Scoring for Higher Education Students”</h3>
+      <p class="para">
+        ณ SCI-2026 International Conference · Swinburne Vietnam, Hanoi เมื่อเดือนเมษายน พ.ศ. 2569 โดยมีสาระสำคัญคือ งานวิจัยต้นทางของ PromptPre’s ว่าด้วยการประเมินทักษะการนำเสนอจากวิดีโอและเสียงพูด โดยรักษาความเป็นส่วนตัวของข้อมูลนักศึกษา และให้คะแนนตาม rubric ที่ตรวจสอบได้
+      </p>
+      <p class="para">จึงประกาศมาให้ทราบโดยทั่วกัน</p>
+      <p class="decree-date">ประกาศ ณ เดือนเมษายน พ.ศ. 2569</p>
+      <div class="sign" data-scope-signature>
+  <svg class="sig" viewBox="0 0 170 56" aria-hidden="true" data-scope-signature>
+    <path d="M6 40c10-22 20-30 24-18s-6 26 2 22 12-30 22-26-4 24 6 20 10-16 16-14 0 12 8 10 14-14 22-12M44 48c30-6 70-8 118-12" fill="none" stroke="#1f3fae" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" data-scope-signature></path>
+  </svg>
+  <p data-scope-signature>(นายจิรกิตต์ หมูหล้า)</p>
+  <p data-scope-signature>ผู้ร่วมเขียนและผู้นำเสนอ</p>
+</div>
+      <p class="decree-link"><a href="/projects/promptpres/">ดูผลงาน PromptPre’s ที่ต่อยอดจากงานวิจัยนี้ »</a></p>
+    </article>
+
+    <div class="congrats">
+      <p class="congrats-title">ขอแสดงความยินดี</p>
+      <p class="congrats-to">กับ นายจิรกิตต์ หมูหล้า และคณะทำงาน SchoolSOS</p>
+      <p class="congrats-prize">ในโอกาสได้รับรางวัลที่ 1</p>
+      <p class="congrats-event">การแข่งขัน Pinto OpenClaw Agent Hackathon ประจำปี พ.ศ. 2569</p>
+      <p class="congrats-note">ทำหน้าที่ Business Analyst และ Project Manager ของ SchoolSOS แพลตฟอร์มแจ้งเหตุในโรงเรียนด้วย AI ที่พัฒนาโดยทีม 5 คน <a href="/projects/schoolsos/">อ่านบันทึกผลงาน »</a></p>
+    </div>
+  </section>
+
+
+  <section class="sec" id="network" aria-labelledby="h-network">
+    <h2 class="sec-head" id="h-network">หน่วยงานในเครือ <small>ในสังกัดสำนักงานนายจิรกิตต์ หมูหล้า (ตั้งเองทั้งหมด)</small></h2>
+    <p class="lead">เว็บอื่นที่ผมทำและเปิดใช้งานอยู่</p>
+    <div class="pcards">
+      <article class="pcard" data-autostamp aria-labelledby="nc-chat">
+        <p class="pcard-head">หน่วยงานที่ 1 <span>chat.shinrakit.me</span></p>
+        <h3 class="pcard-title" id="nc-chat"><a href="https://chat.shinrakit.me/" target="_blank" rel="noopener">ShinrakitGPT</a></h3>
+        <p class="pcard-tag">สำนักงานตอบคำถามอัตโนมัติ</p>
+        <a class="net-shot" href="https://chat.shinrakit.me/" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><img src="/assets/img/network/chat-banner.webp" width="600" height="200" alt="" loading="lazy" decoding="async"></a>
+        <table class="pcard-tbl">
+          <tbody>
+            <tr><th scope="row">ภารกิจ</th><td>AI แทนตัวแจ็ค (คุณจิรกิตต์) จริงจังแต่ไร้สาระ</td></tr>
+            <tr><th scope="row">ที่อยู่</th><td>chat.shinrakit.me</td></tr>
+            <tr><th scope="row">สถานะ</th><td>เปิดให้บริการ</td></tr>
+          </tbody>
+        </table>
+        <p class="pcard-actions"><a class="btn-main" href="https://chat.shinrakit.me/" target="_blank" rel="noopener">เข้าสู่เว็บไซต์ »</a></p>
+        <span class="stamp stamp--red stamp--box stamp--auto pcard-stamp" style="--rot:-5deg">
+  <span class="stamp-main">เปิดให้บริการ</span>
+</span>
+      </article><article class="pcard" data-autostamp aria-labelledby="nc-exam">
+        <p class="pcard-head">หน่วยงานที่ 2 <span>exam.shinrakit.me</span></p>
+        <h3 class="pcard-title" id="nc-exam"><a href="https://exam.shinrakit.me/" target="_blank" rel="noopener">ShinrakitExam</a></h3>
+        <p class="pcard-tag">กรมเตรียมสอบ</p>
+        <a class="net-shot" href="https://exam.shinrakit.me/" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><img src="/assets/img/network/exam-banner.webp" width="600" height="200" alt="" loading="lazy" decoding="async"></a>
+        <table class="pcard-tbl">
+          <tbody>
+            <tr><th scope="row">ภารกิจ</th><td>เตรียมสอบกลางภาค/ปลายภาค ภาคเรียน 2/2569: สรุปบท แฟลชการ์ด แบบทดสอบ ตารางสอบ</td></tr>
+            <tr><th scope="row">ที่อยู่</th><td>exam.shinrakit.me</td></tr>
+            <tr><th scope="row">สถานะ</th><td>เปิดให้บริการ</td></tr>
+          </tbody>
+        </table>
+        <p class="pcard-actions"><a class="btn-main" href="https://exam.shinrakit.me/" target="_blank" rel="noopener">เข้าสู่เว็บไซต์ »</a></p>
+        <span class="stamp stamp--blue stamp--box stamp--auto pcard-stamp" style="--rot:5deg">
+  <span class="stamp-main">เปิดให้บริการ</span>
+</span>
+      </article>
+    </div>
+  </section>
+
+
+  <section class="sec" id="contact" aria-labelledby="h-contact">
+    <h2 class="sec-head" id="h-contact">ติดต่อ <small>ติดต่อหน่วยงาน</small></h2>
+    <p class="lead">ถ้ากำลังมองหานักศึกษาฝึกงานที่เขียนเทสต์โดยไม่ต้องรอให้ใครสั่ง ยินดีมากครับที่จะได้คุยกัน</p>
+    <div class="contact">
+      <table class="tbl tbl--kv">
+        <tbody>
+          <tr><th scope="row">อีเมล</th><td><a href="mailto:chirakitmula@gmail.com">chirakitmula@gmail.com</a></td></tr>
+          <tr><th scope="row">LinkedIn</th><td><a href="https://www.linkedin.com/in/chirakitmula" target="_blank" rel="noopener">in/chirakitmula</a></td></tr>
+          <tr><th scope="row">GitHub</th><td><a href="https://github.com/shinrakit" target="_blank" rel="noopener">github.com/shinrakit</a></td></tr>
+          <tr><th scope="row">ประวัติย่อ</th><td><a href="/resume.pdf" target="_blank" rel="noopener">ดาวน์โหลด (PDF)</a></td></tr>
+          <tr><th scope="row">ที่ตั้ง</th><td>พะเยา ประเทศไทย</td></tr>
+          <tr><th scope="row">โทรสาร</th><td>ยกเลิกให้บริการ</td></tr>
+          <tr><th scope="row">เวลาทำการ</th><td>จันทร์ – ศุกร์ 08.30 – 16.30 น. อีเมลส่งได้ตลอด</td></tr>
+        </tbody>
+      </table>
+      <div class="board-wrap">
+        <svg class="board-string" viewBox="0 0 120 36" aria-hidden="true">
+          <path d="M14 36 60 6l46 30" fill="none" stroke="#6b4a2b" stroke-width="2"></path>
+          <circle cx="60" cy="6" r="4.5" fill="#9a9a9a" stroke="#555"></circle>
+        </svg>
+        <div class="board" data-office data-state="open">
+          <p class="board-title" data-office-title>ยินดีให้บริการ</p>
+          <p class="board-sub" data-office-sub>ส่งอีเมลมาได้ตลอด 24 ชั่วโมง</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+        </main>
+
+        <!-- the right-hand column of a 2005 government site; below the page on smaller screens -->
+        <aside class="side" aria-label="ข้อมูลประกอบ">
+          <section class="box" aria-labelledby="h-news">
+            <h2 class="box-head" id="h-news">ข่าวประชาสัมพันธ์</h2>
+            <ul class="news">
+              <li><span class="new">ใหม่!</span> <a href="#summary" data-pr-open>กำลังหาที่ฝึกงาน 10 เดือน · พ.ค. 2570 – มี.ค. 2571</a></li>
+              <li><a href="#research">รางวัลที่ 1 · Pinto OpenClaw Agent Hackathon</a></li>
+              <li><a href="#research">นำเสนองานวิจัยที่ SCI-2026 ฮานอย</a></li>
+              <li><a href="#network">หน่วยงานในเครือ: ShinrakitGPT · ShinrakitExam</a></li>
+              <li><a href="/resume.pdf" target="_blank" rel="noopener">ดาวน์โหลดประวัติย่อ (PDF)</a></li>
+            </ul>
+          </section>
+
+          <section class="box" aria-labelledby="h-counter">
+            <h2 class="box-head" id="h-counter">สถิติผู้เข้าชม</h2>
+            <div class="box-body">
+              <div class="counter" data-counter aria-hidden="true">
+                <span class="digit">0</span><span class="digit">0</span><span class="digit">0</span><span class="digit">0</span><span class="digit">0</span><span class="digit">0</span><span class="digit">1</span>
+              </div>
+              <p class="small-c" data-counter-text>ท่านคือผู้เข้าชมลำดับที่ 1 (นับจากเครื่องของท่านเอง)</p>
+              <p class="small-c">ออนไลน์ขณะนี้ 1 คน (คือท่าน)</p>
+            </div>
+          </section>
+
+          <section class="box" aria-labelledby="h-poll">
+            <h2 class="box-head" id="h-poll">แบบสำรวจความคิดเห็น</h2>
+            <form class="box-body poll" data-poll>
+              <fieldset>
+                <legend>ท่านเห็นควรให้นายจิรกิตต์ฯ ได้รับการพิจารณาเข้าฝึกงานหรือไม่</legend>
+                <label><input type="radio" name="vote" value="1" required> เห็นควรอย่างยิ่ง</label>
+                <label><input type="radio" name="vote" value="2"> เห็นควร</label>
+                <label><input type="radio" name="vote" value="3"> เห็นควรมากที่สุด</label>
+              </fieldset>
+              <button class="btn98" type="submit">ลงคะแนน</button>
+              <div class="poll-result" data-poll-result hidden role="status">
+                <b>ขอบคุณที่ร่วมแสดงความคิดเห็น</b><br>
+                ผลรวม: เห็นควร 100%
+                <div class="bar" aria-hidden="true"></div>
+              </div>
+            </form>
+          </section>
+
+          <section class="box" aria-labelledby="h-links">
+            <h2 class="box-head" id="h-links">ลิงก์หน่วยงานที่เกี่ยวข้อง</h2>
+            <p class="box-body net-banners">
+              <a class="net-banner" href="https://chat.shinrakit.me/" target="_blank" rel="noopener"><img src="/assets/img/network/chat-banner.webp" width="600" height="200" alt="ShinrakitGPT สำนักงานตอบคำถามอัตโนมัติ chat.shinrakit.me" loading="lazy" decoding="async"></a>
+              <a class="net-banner" href="https://exam.shinrakit.me/" target="_blank" rel="noopener"><img src="/assets/img/network/exam-banner.webp" width="600" height="200" alt="ShinrakitExam กรมเตรียมสอบ exam.shinrakit.me" loading="lazy" decoding="async"></a>
+            </p>
+            <div class="box-body badges">
+              <a class="b88 b88--gh" href="https://github.com/shinrakit" target="_blank" rel="noopener" aria-label="GitHub ของ shinrakit"><span>Git<br>Hub</span><span>shinrakit</span></a>
+              <a class="b88 b88--li" href="https://www.linkedin.com/in/chirakitmula" target="_blank" rel="noopener" aria-label="LinkedIn"><span>in</span><span>LinkedIn</span></a>
+              <a class="b88 b88--pdf" href="/resume.pdf" target="_blank" rel="noopener" aria-label="ประวัติย่อ (PDF)"><span>PDF</span><span>ประวัติย่อ</span></a>
+            </div>
+          </section>
+
+          <p class="construction">เว็บไซต์อยู่ระหว่างปรับปรุง<br>(ตั้งแต่ พ.ศ. 2548)</p>
+
+          <!-- these two stay on screen while the page scrolls -->
+          <div class="side-sticky">
+            <section class="box clock-box" aria-labelledby="h-clock" data-scope-wall-clock>
+  <h2 class="box-head" id="h-clock" data-scope-wall-clock>นาฬิกาสำนักงาน</h2>
+  <div class="box-body" data-scope-wall-clock>
+    <svg class="clock" viewBox="0 0 120 120" role="img" aria-label="นาฬิกาแขวนผนัง แสดงเวลากรุงเทพฯ" data-clock data-scope-wall-clock>
+      <circle cx="60" cy="60" r="56" fill="#fffdf6" stroke="#8b5a2b" stroke-width="6" data-scope-wall-clock></circle>
+      <circle cx="60" cy="60" r="52.5" fill="none" stroke="#d6b37a" stroke-width="1" data-scope-wall-clock></circle>
+      <line x1="60" y1="10" x2="60" y2="15" stroke="#333" stroke-width="2" transform="rotate(0 60 60)" data-scope-wall-clock></line><line x1="60" y1="11.5" x2="60" y2="15" stroke="#333" stroke-width="0.8" transform="rotate(6 60 60)" data-scope-wall-clock></line><line x1="60" y1="11.5" x2="60" y2="15" stroke="#333" stroke-width="0.8" transform="rotate(12 60 60)" data-scope-wall-clock></line><line x1="60" y1="11.5" x2="60" y2="15" stroke="#333" stroke-width="0.8" transform="rotate(18 60 60)" data-scope-wall-clock></line><line x1="60" y1="11.5" x2="60" y2="15" stroke="#333" stroke-width="0.8" transform="rotate(24 60 60)" data-scope-wall-clock></line><line x1="60" y1="10" x2="60" y2="15" stroke="#333" stroke-width="2" transform="rotate(30 60 60)" data-scope-wall-clock></line><line x1="60" y1="11.5" x2="60" y2="15" stroke="#333" stroke-width="0.8" transform="rotate(36 60 60)" data-scope-wall-clock></line><line x1="60" y1="11.5" x2="60" y2="15" stroke="#333" stroke-width="0.8" transform="rotate(42 60 60)" data-scope-wall-clock></line><line x1="60" y1="11.5" x2="60" y2="15" stroke="#333" stroke-width="0.8" transform="rotate(48 60 60)" data-scope-wall-clock></line><line x1="60" y1="11.5" x2="60" y2="15" stroke="#333" stroke-width="0.8" transform="rotate(54 60 60)" data-scope-wall-clock></line><line x1="60" y1="10" x2="60" y2="15" stroke="#333" stroke-width="2" transform="rotate(60 60 60)" data-scope-wall-clock></line><line x1="60" y1="11.5" x2="60" y2="15" stroke="#333" stroke-width="0.8" transform="rotate(66 60 60)" data-scope-wall-clock></line><line x1="60" y1="11.5" x2="60" y2="15" stroke="#333" stroke-width="0.8" transform="rotate(72 60 60)" data-scope-wall-clock></line><line x1="60" y1="11.5" x2="60" y2="15" stroke="#333" stroke-width="0.8" transform="rotate(78 60 60)" data-scope-wall-clock></line><line x1="60" y1="11.5" x2="60" y2="15" stroke="#333" stroke-width="0.8" transform="rotate(84 60 60)" data-scope-wall-clock></line><line x1="60" y1="10" x2="60" y2="15" stroke="#333" stroke-width="2" transform="rotate(90 60 60)" data-scope-wall-clock></line><line x1="60" y1="11.5" x2="60" y2="15" stroke="#333" stroke-width="0.8" transform="rotate(96 60 60)" data-scope-wall-clock></line><line x1="60" y1="11.5" x2="60" y2="15" stroke="#333" stroke-width="0.8" transform="rotate(102 60 60)" data-scope-wall-clock></line><line x1="60" y1="11.5" x2="60" y2="15" stroke="#333" stroke-width="0.8" transform="rotate(108 60 60)" data-scope-wall-clock></line><line x1="60" y1="11.5" x2="60" y2="15" stroke="#333" stroke-width="0.8" transform="rotate(114 60 60)" data-scope-wall-clock></line><line x1="60" y1="10" x2="60" y2="15" stroke="#333" stroke-width="2" transform="rotate(120 60 60)" data-scope-wall-clock></line><line x1="60" y1="11.5" x2="60" y2="15" stroke="#333" stroke-width="0.8" transform="rotate(126 60 60)" data-scope-wall-clock></line><line x1="60" y1="11.5" x2="60" y2="15" stroke="#333" stroke-width="0.8" transform="rotate(132 60 60)" data-scope-wall-clock></line><line x1="60" y1="11.5" x2="60" y2="15" stroke="#333" stroke-width="0.8" transform="rotate(138 60 60)" data-scope-wall-clock></line><line x1="60" y1="11.5" x2="60" y2="15" stroke="#333" stroke-width="0.8" transform="rotate(144 60 60)" data-scope-wall-clock></line><line x1="60" y1="10" x2="60" y2="15" stroke="#333" stroke-width="2" transform="rotate(150 60 60)" data-scope-wall-clock></line><line x1="60" y1="11.5" x2="60" y2="15" stroke="#333" stroke-width="0.8" transform="rotate(156 60 60)" data-scope-wall-clock></line><line x1="60" y1="11.5" x2="60" y2="15" stroke="#333" stroke-width="0.8" transform="rotate(162 60 60)" data-scope-wall-clock></line><line x1="60" y1="11.5" x2="60" y2="15" stroke="#333" stroke-width="0.8" transform="rotate(168 60 60)" data-scope-wall-clock></line><line x1="60" y1="11.5" x2="60" y2="15" stroke="#333" stroke-width="0.8" transform="rotate(174 60 60)" data-scope-wall-clock></line><line x1="60" y1="10" x2="60" y2="15" stroke="#333" stroke-width="2" transform="rotate(180 60 60)" data-scope-wall-clock></line><line x1="60" y1="11.5" x2="60" y2="15" stroke="#333" stroke-width="0.8" transform="rotate(186 60 60)" data-scope-wall-clock></line><line x1="60" y1="11.5" x2="60" y2="15" stroke="#333" stroke-width="0.8" transform="rotate(192 60 60)" data-scope-wall-clock></line><line x1="60" y1="11.5" x2="60" y2="15" stroke="#333" stroke-width="0.8" transform="rotate(198 60 60)" data-scope-wall-clock></line><line x1="60" y1="11.5" x2="60" y2="15" stroke="#333" stroke-width="0.8" transform="rotate(204 60 60)" data-scope-wall-clock></line><line x1="60" y1="10" x2="60" y2="15" stroke="#333" stroke-width="2" transform="rotate(210 60 60)" data-scope-wall-clock></line><line x1="60" y1="11.5" x2="60" y2="15" stroke="#333" stroke-width="0.8" transform="rotate(216 60 60)" data-scope-wall-clock></line><line x1="60" y1="11.5" x2="60" y2="15" stroke="#333" stroke-width="0.8" transform="rotate(222 60 60)" data-scope-wall-clock></line><line x1="60" y1="11.5" x2="60" y2="15" stroke="#333" stroke-width="0.8" transform="rotate(228 60 60)" data-scope-wall-clock></line><line x1="60" y1="11.5" x2="60" y2="15" stroke="#333" stroke-width="0.8" transform="rotate(234 60 60)" data-scope-wall-clock></line><line x1="60" y1="10" x2="60" y2="15" stroke="#333" stroke-width="2" transform="rotate(240 60 60)" data-scope-wall-clock></line><line x1="60" y1="11.5" x2="60" y2="15" stroke="#333" stroke-width="0.8" transform="rotate(246 60 60)" data-scope-wall-clock></line><line x1="60" y1="11.5" x2="60" y2="15" stroke="#333" stroke-width="0.8" transform="rotate(252 60 60)" data-scope-wall-clock></line><line x1="60" y1="11.5" x2="60" y2="15" stroke="#333" stroke-width="0.8" transform="rotate(258 60 60)" data-scope-wall-clock></line><line x1="60" y1="11.5" x2="60" y2="15" stroke="#333" stroke-width="0.8" transform="rotate(264 60 60)" data-scope-wall-clock></line><line x1="60" y1="10" x2="60" y2="15" stroke="#333" stroke-width="2" transform="rotate(270 60 60)" data-scope-wall-clock></line><line x1="60" y1="11.5" x2="60" y2="15" stroke="#333" stroke-width="0.8" transform="rotate(276 60 60)" data-scope-wall-clock></line><line x1="60" y1="11.5" x2="60" y2="15" stroke="#333" stroke-width="0.8" transform="rotate(282 60 60)" data-scope-wall-clock></line><line x1="60" y1="11.5" x2="60" y2="15" stroke="#333" stroke-width="0.8" transform="rotate(288 60 60)" data-scope-wall-clock></line><line x1="60" y1="11.5" x2="60" y2="15" stroke="#333" stroke-width="0.8" transform="rotate(294 60 60)" data-scope-wall-clock></line><line x1="60" y1="10" x2="60" y2="15" stroke="#333" stroke-width="2" transform="rotate(300 60 60)" data-scope-wall-clock></line><line x1="60" y1="11.5" x2="60" y2="15" stroke="#333" stroke-width="0.8" transform="rotate(306 60 60)" data-scope-wall-clock></line><line x1="60" y1="11.5" x2="60" y2="15" stroke="#333" stroke-width="0.8" transform="rotate(312 60 60)" data-scope-wall-clock></line><line x1="60" y1="11.5" x2="60" y2="15" stroke="#333" stroke-width="0.8" transform="rotate(318 60 60)" data-scope-wall-clock></line><line x1="60" y1="11.5" x2="60" y2="15" stroke="#333" stroke-width="0.8" transform="rotate(324 60 60)" data-scope-wall-clock></line><line x1="60" y1="10" x2="60" y2="15" stroke="#333" stroke-width="2" transform="rotate(330 60 60)" data-scope-wall-clock></line><line x1="60" y1="11.5" x2="60" y2="15" stroke="#333" stroke-width="0.8" transform="rotate(336 60 60)" data-scope-wall-clock></line><line x1="60" y1="11.5" x2="60" y2="15" stroke="#333" stroke-width="0.8" transform="rotate(342 60 60)" data-scope-wall-clock></line><line x1="60" y1="11.5" x2="60" y2="15" stroke="#333" stroke-width="0.8" transform="rotate(348 60 60)" data-scope-wall-clock></line><line x1="60" y1="11.5" x2="60" y2="15" stroke="#333" stroke-width="0.8" transform="rotate(354 60 60)" data-scope-wall-clock></line>
+      <text x="60" y="28" text-anchor="middle" class="clock-num" data-scope-wall-clock>12</text><text x="97" y="65" text-anchor="middle" class="clock-num" data-scope-wall-clock>3</text><text x="60.00000000000001" y="102" text-anchor="middle" class="clock-num" data-scope-wall-clock>6</text><text x="23" y="65" text-anchor="middle" class="clock-num" data-scope-wall-clock>9</text>
+      <text x="60" y="44" text-anchor="middle" class="clock-brand" data-scope-wall-clock>สนง.</text>
+      <line data-hand="h" x1="60" y1="62" x2="60" y2="34" stroke="#111" stroke-width="4" stroke-linecap="round" data-scope-wall-clock></line>
+      <line data-hand="m" x1="60" y1="64" x2="60" y2="20" stroke="#111" stroke-width="2.6" stroke-linecap="round" data-scope-wall-clock></line>
+      <line data-hand="s" class="clock-sec" x1="60" y1="68" x2="60" y2="16" stroke="#c0161c" stroke-width="1.2" data-scope-wall-clock></line>
+      <circle cx="60" cy="60" r="3.2" fill="#c0161c" data-scope-wall-clock></circle>
+    </svg>
+    <p class="clock-time" data-scope-wall-clock><span data-clock-time data-scope-wall-clock>--:--</span> น. <span class="clock-tz" data-scope-wall-clock>(เวลากรุงเทพฯ)</span></p>
+    <p class="clock-state" data-clock-state data-scope-wall-clock></p>
+  </div>
+</section>
+
+<script type="module" src="/assets/js/wall-clock.js"></script>
+            <section class="box cal-box" aria-labelledby="h-cal" data-scope-desk-calendar>
+  <h2 class="box-head" id="h-cal" data-scope-desk-calendar>ปฏิทินตั้งโต๊ะ</h2>
+  <div class="box-body" data-scope-desk-calendar>
+    <button type="button" class="cal" data-cal aria-describedby="cal-hint" data-scope-desk-calendar>
+      <span class="cal-rings" aria-hidden="true" data-scope-desk-calendar><i data-scope-desk-calendar></i><i data-scope-desk-calendar></i><i data-scope-desk-calendar></i></span>
+      <span class="cal-sheet" data-cal-sheet data-scope-desk-calendar>
+        <span class="cal-top" data-cal-top data-scope-desk-calendar>วันนี้</span>
+        <span class="cal-big" data-cal-big data-scope-desk-calendar>–</span>
+        <span class="cal-bottom" data-cal-bottom data-scope-desk-calendar></span>
+      </span>
+    </button>
+    <p class="cal-hint" id="cal-hint" data-scope-desk-calendar>คลิกเพื่อฉีกปฏิทินทีละแผ่น</p>
+    <p class="visually-hidden" aria-live="polite" data-cal-live data-scope-desk-calendar></p>
+  </div>
+</section>
+
+<script type="module" src="/assets/js/desk-calendar.js"></script>
+          </div>
+        </aside>
+      </div>
+
+      <footer class="foot">
+        <p><b>สำนักงานนายจิรกิตต์ หมูหล้า</b> (หน่วยงานสมมติ ไม่ได้สังกัดส่วนราชการใด)</p>
+        <p>สงวนลิขสิทธิ์ © พ.ศ. 2569 · ปรับปรุงข้อมูลล่าสุดเมื่อ 22 ธันวาคม พ.ศ. 2569</p>
+        <p class="ie">
+          เว็บไซต์นี้แสดงผลได้ดีที่สุดด้วย Internet Explorer 6.0 ความละเอียดหน้าจอ 800 × 600 พิกเซล
+          <small>(ล้อเล่นครับ เปิดด้วยอะไรก็ได้)</small>
+        </p>
+        <div class="badges" aria-hidden="true">
+          <span class="b88 b88--html"><span>&lt;/&gt;</span><span>HTML ล้วน</span></span>
+          <span class="b88 b88--font"><span>ก</span><span>ฟอนต์ สารบรรณ</span></span>
+          <span class="b88 b88--w3c"><span>W3C</span><span>ยังไม่ได้ตรวจ</span></span>
+        </div>
+        <p><a href="/new/th/">ไปเว็บเวอร์ชัน New Era »</a> · <a href="#top">กลับด้านบน ↑</a></p>
+      </footer>
+    </div>
+
+    <dialog class="pr" id="pr-dialog" aria-labelledby="pr-title" aria-describedby="pr-desc">
+  <div class="pr-inner">
+    <form method="dialog" class="pr-x-form">
+      <button class="pr-x" aria-label="ปิดประกาศและเข้าสู่เว็บไซต์">×</button>
+    </form>
+
+    <div class="pr-poster">
+      <div class="pr-top">
+        <img class="seal" id="seal-pr" src="/assets/img/emblem.webp" width="60" height="60" alt="" decoding="async">
+        <div>
+          <p class="pr-kicker">ประชาสัมพันธ์</p>
+          <p class="pr-office">สำนักงานนายจิรกิตต์ หมูหล้า</p>
+        </div>
+      </div>
+      <h2 class="pr-head" id="pr-title">กำลังหาที่ฝึกงาน 10 เดือน</h2>
+      <p class="pr-period">พ.ค. 2570 – มี.ค. 2571</p>
+      <div id="pr-desc">
+        <p class="pr-label">สายงานที่สนใจ</p>
+        <ul class="pr-tracks"><li>DevSecOps</li><li>Security Engineering</li><li>Application Security</li><li>Full-stack</li></ul>
+        <p class="pr-contact">
+          ติดต่อ <a href="mailto:chirakitmula@gmail.com">chirakitmula@gmail.com</a><br>
+          <a href="/resume.pdf" target="_blank" rel="noopener">ดาวน์โหลดประวัติย่อ (PDF)</a>
+        </p>
+      </div>
+      <span class="stamp stamp--red stamp--box pr-stamp" style="--rot:-10deg" aria-hidden="true">
+  <span class="stamp-main">ด่วนที่สุด</span>
+  
+</span>
+    </div>
+
+    <div class="pr-choose">
+      <form method="dialog">
+        <button class="pr-enter" autofocus>เข้าสู่เว็บไซต์ <span aria-hidden="true">»</span></button>
+      </form>
+      <p class="pr-or"><span>หรือเลือกเวอร์ชันใหม่</span></p>
+      <div class="pr-alts">
+        <a class="pr-alt" href="/new/" lang="en" hreflang="en">New Era · English</a>
+        <a class="pr-alt" href="/new/th/">New Era · ภาษาไทย</a>
+      </div>
+      <label class="pr-off"><input type="checkbox" data-pr-off> ไม่ต้องแสดงหน้านี้อีก</label>
+    </div>
+  </div>
+</dialog>
+
+<script type="module" src="/assets/js/announcement.js"></script>
+
+    <dialog class="win" id="ink-dialog" aria-labelledby="ink-title">
+      <div class="win-title">
+        <span id="ink-title">แจ้งเตือนจากระบบงานสารบรรณ</span>
+        <form method="dialog"><button class="win-x" aria-label="ปิด">×</button></form>
+      </div>
+      <div class="win-body">
+        <span class="win-icon" aria-hidden="true">!</span>
+        <div data-ink-msg>
+          <p><b>หมึกตรายางหมด</b></p>
+          <p>กรุณายื่นแบบขอเบิกพัสดุ (แบบ พด.1) ล่วงหน้า 7 วันทำการ พร้อมสำเนาบัตรประชาชนรับรองสำเนาถูกต้อง 3 ฉบับ</p>
+        </div>
+      </div>
+      <div class="win-actions">
+        <button class="btn98" type="button" data-refill>ยื่นแบบขอเบิก</button>
+        <form method="dialog"><button class="btn98" data-ink-close>ยกเลิก</button></form>
+      </div>
+    </dialog>
+
+    <script type="module" src="/assets/js/site.js"></script>
+  </body>
+</html>

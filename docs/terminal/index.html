@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
-<title>shinrakit — under reconstruction</title>
-<meta name="description" content="shinrakit is being rebuilt from scratch. Something interesting is on the way.">
+<title>shinrakit — backstage terminal</title>
+<meta name="description" content="The backstage terminal of shinrakit.me. The portfolio lives at shinrakit.me.">
 <meta name="theme-color" content="#05041a">
 <meta name="color-scheme" content="dark">
 <meta property="og:type" content="website">
-<meta property="og:title" content="shinrakit — under reconstruction">
-<meta property="og:description" content="System offline for upgrades. Something interesting is on the way.">
+<meta property="og:title" content="shinrakit — backstage terminal">
+<meta property="og:description" content="A retro terminal easter egg. The portfolio lives at shinrakit.me.">
 <meta name="twitter:card" content="summary">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%232823ef'/%3E%3Cpath d='M14 20l12 12-12 12' fill='none' stroke='%23e6e4ff' stroke-width='6' stroke-linecap='round' stroke-linejoin='round'/%3E%3Crect x='30' y='40' width='20' height='6' rx='2' fill='%23e6e4ff'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -33,8 +33,8 @@
 </style>
 </head>
 <body>
-<h1 class="sr">shinrakit — site under reconstruction</h1>
-<p class="sr">The site is being rebuilt from scratch. This page is an interactive retro terminal that boots on its own. Sound stays off until you click, tap or press a key. Type help to see the available commands.</p>
+<h1 class="sr">shinrakit — backstage terminal</h1>
+<p class="sr">This page is an easter egg: an interactive retro terminal. The portfolio itself is at <a href="/">shinrakit.me</a>. The terminal that boots on its own. Sound stays off until you click, tap or press a key. Type help to see the available commands.</p>
 <canvas id="screen" aria-hidden="true"></canvas>
 <div class="fx" aria-hidden="true"></div>
 <textarea id="kb" aria-label="Terminal input. Type a command and press Enter, for example help." autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="send"></textarea>
@@ -47,8 +47,8 @@
 ╚════██║██╔══██║██║██║╚██╗██║██╔══██╗██╔══██║██╔═██╗ ██║   ██║
 ███████║██║  ██║██║██║ ╚████║██║  ██║██║  ██║██║  ██╗██║   ██║
 ╚══════╝╚═╝  ╚═╝╚═╝╚═╝  ╚═══╝╚═╝  ╚═╝╚═╝  ╚═╝╚═╝  ╚═╝╚═╝   ╚═╝</pre>
-    <p>SYSTEM UNDER RECONSTRUCTION</p>
-    <p>Enable JavaScript for the full experience, or visit <a href="https://github.com/shinrakit">github.com/shinrakit</a>.</p>
+    <p>BACKSTAGE TERMINAL</p>
+    <p>Enable JavaScript for the full experience, or go back to <a href="/">the portfolio</a>.</p>
   </div>
 </noscript>
 <script>
@@ -992,7 +992,7 @@ function drawStatus(p) {
   if (!L.mobile) ctx.fillText(' 0:boot  1:site*  2:ideas', chipW, ty);
   const clock = new Date().toTimeString().slice(0, 8);
   const snd = `[snd:${sndLabel()}]`;
-  const lead = L.mobile ? '' : `REBUILDING  ${clock}  `;
+  const lead = L.mobile ? '' : `BACKSTAGE  ${clock}  `;
   const right = L.mobile ? `${snd} ${clock} ` : `${lead}${snd} `;
   const rx = W - ctx.measureText(right).width;
   ctx.fillText(right, rx, ty);
@@ -1005,7 +1005,7 @@ function drawStatus(p) {
 function drawSub(rp) {
   const p = span(rp, 0.15, 1.1);
   if (p <= 0) return;
-  const str = 'SYSTEM UNDER RECONSTRUCTION';
+  const str = 'BACKSTAGE TERMINAL';
   const fs = L.mobile ? L.fs + 1 : L.fs + 3;
   ctx.textBaseline = 'top';
   ctx.font = `700 ${fs}px ${FONT}`;
@@ -1028,8 +1028,8 @@ function drawSub(rp) {
   const tp = span(rp, 0.55, 1.35);
   if (tp > 0) {
     ctx.font = `${L.fs}px ${FONT}`;
-    const full = 'the old site is gone. something interesting is being built.';
-    const tag = ctx.measureText(full).width < L.W - L.margin * 2 ? full : 'something interesting is being built.';
+    const full = 'you found the back door. type home to return to the portfolio.';
+    const tag = ctx.measureText(full).width < L.W - L.margin * 2 ? full : 'type home to go back.';
     const tw = ctx.measureText(tag).width;
     ctx.fillStyle = rgba(TH.main, 0.62);
     ctx.fillText(tag.slice(0, Math.floor(tag.length * tp)) + (tp < 1 ? '_' : ''), L.W / 2 - tw / 2, L.tagY);
@@ -1274,19 +1274,20 @@ function drawTerm(bp, cp) {
    COMMANDS
    ================================================================ */
 const STACK = [
-  ['languages', 'python, javascript, dart, html, css'],
-  ['frontend & mobile', 'react, next.js, tailwind, flutter, vite'],
-  ['backend & data', 'node.js, express, prisma, postgresql, mongodb'],
-  ['ai / ml', 'mediapipe, ollama'],
-  ['tools & design', 'git, github, docker, vs code, android studio, figma'],
-  ['deployment', 'vercel, render'],
+  ['languages', 'python, javascript, typescript, dart, sql, html/css'],
+  ['frontend & mobile', 'react, next.js, vite, tailwind, flutter'],
+  ['backend & data', 'fastapi, node.js, express, prisma, postgresql, mongodb, supabase'],
+  ['ai / ml', 'mediapipe, faster-whisper, llm apis, prompt design, ollama'],
+  ['tools & cloud', 'git, github actions, docker, linux, modal, vercel, render'],
+  ['testing', 'pytest, playwright, vitest, supertest'],
 ];
 const FILES = {
   'coffee.txt': [['caffeine level: critical.', 'main'], ['refill scheduled for: right now.', 'dim']],
-  'todo.md': [['- [x] boot the server', 'main'], ['- [ ] decide what to build', 'main'], ['- [ ] build something interesting', 'main'], ['- [ ] launch', 'main']],
+  'todo.md': [['- [x] boot the server', 'main'], ['- [x] build the portfolio', 'main'], ['- [ ] land a devsecops internship', 'main'], ['- [ ] refill coffee', 'main']],
 };
 const HELP = [
   ['about', 'who runs this terminal'],
+  ['home', 'back to the portfolio (alias: portfolio)'],
   ['skills', 'tech stack (alias: stack)'],
   ['status', 'current build status'],
   ['neofetch', 'system information'],
@@ -1328,9 +1329,10 @@ const CMDS = {
   },
   about() {
     out([C('shinrakit', 'hot')]);
-    out('  a developer who builds for the web, mobile and AI.');
-    out('  currently: building something interesting...');
-    out([C('this page is a placeholder while the real site is being designed.', 'dim')]);
+    out('  chirakit mula. computer science student, university of phayao.');
+    out('  builds full-stack web apps and ai projects, with a soft spot for security and tests.');
+    out('  looking for a devsecops / appsec / full-stack internship (may 2027 - mar 2028).');
+    out([C('the readable version lives at ', 'dim'), C('shinrakit.me', 'hot'), C('. type home to go there.', 'dim')]);
   },
   skills() {
     out([C('tech stack', 'hot')]);
@@ -1351,7 +1353,7 @@ const CMDS = {
       [null, 'guest@shinrakit'], [null, '---------------'],
       ['os', 'ShinrakitOS 2.0 (maintenance)'], ['host', location.hostname || 'localhost'],
       ['uptime', uptime()], ['shell', 'shsh 1.0'], ['display', `${L.W}x${L.H} crt`],
-      ['theme', `${themeName} phosphor`], ['status', 'under reconstruction'],
+      ['theme', `${themeName} phosphor`], ['status', 'backstage'],
     ];
     for (let i = 0; i < Math.max(art.length, info.length); i++) {
       const segs = [C((art[i] || '').padEnd(17))];
@@ -1369,11 +1371,14 @@ const CMDS = {
     out([C('if nothing opened: https://github.com/shinrakit', 'dim')]);
   },
   contact() { CMDS.github(); },
+  home() { out('leaving the backstage ...'); after(0.5, () => { location.href = '/'; }); },
+  portfolio() { CMDS.home(); },
+  resume() { out('opening resume.pdf ...'); window.open('/resume.pdf', '_blank', 'noopener'); },
   ls(args) {
     const long = args.some(a => a.startsWith('-'));
     if (!long) { out([C('ideas/  projects/', 'hot'), C('  coffee.txt  todo.md  secret.txt')]); return; }
     out([C('drwxr-xr-x  ', 'dim'), C('ideas/', 'hot')]);
-    out([C('drwxr-xr-x  ', 'dim'), C('projects/', 'hot'), C('   (empty, for now)', 'dim')]);
+    out([C('drwxr-xr-x  ', 'dim'), C('projects/', 'hot'), C('   (moved to the portfolio)', 'dim')]);
     out([C('-rw-r--r--  ', 'dim'), C('coffee.txt')]);
     out([C('-rw-r--r--  ', 'dim'), C('todo.md')]);
     out([C('-r--------  ', 'dim'), C('secret.txt')]);
@@ -1387,8 +1392,8 @@ const CMDS = {
     err(`cat: ${f}: no such file`); Snd.error();
   },
   cd(args) {
-    if (/^projects\/?$/.test(args[0] || '')) out('projects/ is empty. come back later.');
-    else out('cd: everything is under construction. you are staying right here.');
+    if (/^projects\/?$/.test(args[0] || '')) out('the projects moved to the portfolio. type home.');
+    else out('cd: this terminal is read-only. you are staying right here.');
   },
   pwd() { out('/home/guest'); },
   whoami() { out('guest'); },
@@ -1443,8 +1448,8 @@ const CMDS = {
 ['nano', 'vi', 'emacs'].forEach(k => { CMDS[k] = CMDS.vim; });
 ['npm', 'yarn', 'pnpm', 'build', 'deploy', 'git'].forEach(k => { CMDS[k] = CMDS.make; });
 CMDS.hey = CMDS.hello;
-const NAMES = ['about', 'cat', 'clear', 'date', 'echo', 'exit', 'github', 'help', 'history', 'ls', 'neofetch',
-  'pwd', 'reboot', 'skills', 'sound', 'stack', 'status', 'theme', 'whoami'];
+const NAMES = ['about', 'cat', 'clear', 'date', 'echo', 'exit', 'github', 'help', 'history', 'home', 'ls', 'neofetch',
+  'portfolio', 'pwd', 'resume', 'reboot', 'skills', 'sound', 'stack', 'status', 'theme', 'whoami'];
 
 function run(raw) {
   const line = raw.trim();
@@ -1485,8 +1490,9 @@ function complete() {
 }
 
 function welcome(back) {
-  out([C(back ? 'welcome back.' : 'shinrakit terminal 2.0 - maintenance build', 'hot')]);
-  out('the site is being rebuilt from scratch. feel free to look around.');
+  out([C(back ? 'welcome back.' : 'shinrakit terminal 2.0 - backstage build', 'hot')]);
+  out('you found the backstage terminal. feel free to look around.');
+  out([C('type ', 'dim'), C('home', 'hot'), C(' to return to the portfolio.', 'dim')]);
   out([C('type ', 'dim'), C('help', 'hot'), C(' to see what you can do.', 'dim')]);
   out('');
 }
@@ -1511,7 +1517,7 @@ const BOOT = [
   [2.50, '[  OK  ] Started pixel-alignment daemon.', 'ok'],
   [2.70, '[ WARN ] /srv/website/index.html: not found', 'warn', 'blip'],
   [2.98, '[FAILED] Failed to start website.service.', 'fail', 'fail'],
-  [3.08, '         reason: site is under reconstruction', 'fail'],
+  [3.08, '         reason: visitor took the back door', 'fail'],
   [3.40, '[  OK  ] Entering maintenance mode.', 'ok'],
   [3.70, '> exec shinrakit --spectacular', 'hot', 'key'],
 ];
@@ -2094,7 +2100,7 @@ function konami() {
   term.input = ''; kb.value = '';
   out([C('up up down down left right left right b a', 'hot')]);
   out([C('cheat mode enabled. +30 lives.', 'hot')]);
-  out([C('still under construction, though.', 'dim')]);
+  out([C('the portfolio is one command away: home', 'dim')]);
   vortex();
   S.flash = 0.3; S.ab = 1;
   Snd.whoosh(2); Snd.chime();

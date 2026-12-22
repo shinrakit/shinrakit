@@ -8,7 +8,7 @@
 │        ███████║██║  ██║██║██║ ╚████║██║  ██║██║  ██║██║  ██╗██║   ██║           │
 │        ╚══════╝╚═╝  ╚═╝╚═╝╚═╝  ╚═══╝╚═╝  ╚═╝╚═╝  ╚═╝╚═╝  ╚═╝╚═╝   ╚═╝           │
 │                                                                                 │
-│              shinrakit@github:~$ building something interesting...              │
+│                shinrakit@github:~$ open https://shinrakit.me                    │
 │                                                                                 │
 └─────────────────────────────────────────────────────────────────────────────────┘
 </pre>
@@ -24,19 +24,19 @@
 **Languages**
 
 <p>
-  <img src="https://skillicons.dev/icons?i=py,js,dart,html,css" alt="Languages" />
+  <img src="https://skillicons.dev/icons?i=py,js,ts,dart,postgres,html,css" alt="Languages" />
 </p>
 
 **Frontend & Mobile**
 
 <p>
-  <img src="https://skillicons.dev/icons?i=react,nextjs,tailwind,flutter,vite" alt="Frontend and Mobile" />
+  <img src="https://skillicons.dev/icons?i=react,nextjs,vite,tailwind,flutter" alt="Frontend and Mobile" />
 </p>
 
-**Backend & Database**
+**Backend & Data**
 
 <p>
-  <img src="https://skillicons.dev/icons?i=nodejs,express,prisma,postgres,mongodb" alt="Backend and Database" />
+  <img src="https://skillicons.dev/icons?i=fastapi,nodejs,express,prisma,postgres,mongodb,supabase" alt="Backend and Data" />
 </p>
 
 **AI / Machine Learning**
@@ -47,18 +47,22 @@
   <img src="https://cdn.simpleicons.org/ollama/000000" width="48" height="48" alt="Ollama" />
 </p>
 
-**Tools & Design**
+**Testing, DevOps & Cloud**
 
 <p>
-  <img src="https://skillicons.dev/icons?i=git,github,docker,vscode,androidstudio,figma" alt="Tools and Design" />
-</p>
-
-**Deployment**
-
-<p>
-  <img src="https://skillicons.dev/icons?i=vercel" alt="Vercel" />
+  <img src="https://skillicons.dev/icons?i=git,github,githubactions,docker,linux,vercel,cloudflare" alt="DevOps and Cloud" />
   &nbsp;
   <img src="https://cdn.simpleicons.org/render/000000" width="48" height="48" alt="Render" />
+  &nbsp;
+  <img src="https://cdn.simpleicons.org/pytest/0A9EDC" width="48" height="48" alt="pytest" />
+  &nbsp;
+  <img src="https://cdn.simpleicons.org/playwright/2EAD33" width="48" height="48" alt="Playwright" />
+</p>
+
+**Design**
+
+<p>
+  <img src="https://skillicons.dev/icons?i=figma" alt="Figma" />
 </p>
 
 ---
